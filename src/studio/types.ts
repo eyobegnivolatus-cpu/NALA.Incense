@@ -43,16 +43,17 @@ export interface ExportOptions {
 /** Exact duration matched to the attached sample video (12.833s) */
 export const COMMERCIAL_DURATION = 12.833;
 
-export const SAMPLE_VIDEO_URL = '/assets/aistudio/video_8c0e785f.mp4';
-export const NALA_PHOTO_URL =
-  '/assets/aistudio/957925608_1967788690870998_2565516021598751984_n_9f03f16a.jpg';
-export const NALA_AUDIO_URL = '/assets/nala_cut/soundtrack.m4a';
+const BASE = import.meta.env.BASE_URL;
+
+export const SAMPLE_VIDEO_URL = `${BASE}assets/aistudio/video_8c0e785f.mp4`;
+export const NALA_PHOTO_URL = `${BASE}assets/aistudio/957925608_1967788690870998_2565516021598751984_n_9f03f16a.jpg`;
+export const NALA_AUDIO_URL = `${BASE}assets/nala_cut/soundtrack.m4a`;
 
 export const NALA_ASSET_URLS = {
-  full: '/assets/nala_cut/nala_full.png',
-  cap: '/assets/nala_cut/nala_cap.png',
-  body: '/assets/nala_cut/nala_body.png',
-  labelMacro: '/assets/nala_cut/nala_label_macro.png',
+  full: `${BASE}assets/nala_cut/nala_full.png`,
+  cap: `${BASE}assets/nala_cut/nala_cap.png`,
+  body: `${BASE}assets/nala_cut/nala_body.png`,
+  labelMacro: `${BASE}assets/nala_cut/nala_label_macro.png`,
 } as const;
 
 /** Exact cut timestamps detected from video_8c0e785f.mp4 via ffmpeg scene detection */

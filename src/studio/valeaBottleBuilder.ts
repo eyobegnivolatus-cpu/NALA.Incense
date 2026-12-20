@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-export const VALEA_BODY_FRONT_URL = '/assets/valea/valea_body_front.png';
-export const VALEA_BODY_BACK_URL = '/assets/valea/valea_body_back.png';
-export const VALEA_BODY_SIDE_URL = '/assets/valea/valea_body_side.png';
-export const VALEA_BODY_TOP_URL = '/assets/valea/valea_body_top.png';
-export const VALEA_WOOD_URL = '/assets/valea/valea_wood_strip.png';
-export const VALEA_LABEL_FRONT_URL = '/assets/valea/valea_label_front.png';
+const BASE = import.meta.env.BASE_URL;
+
+export const VALEA_BODY_FRONT_URL = `${BASE}assets/valea/valea_body_front.png`;
+export const VALEA_BODY_BACK_URL = `${BASE}assets/valea/valea_body_back.png`;
+export const VALEA_BODY_SIDE_URL = `${BASE}assets/valea/valea_body_side.png`;
+export const VALEA_BODY_TOP_URL = `${BASE}assets/valea/valea_body_top.png`;
+export const VALEA_WOOD_URL = `${BASE}assets/valea/valea_wood_strip.png`;
+export const VALEA_LABEL_FRONT_URL = `${BASE}assets/valea/valea_label_front.png`;
 
 export interface ValeaBottleRig {
   root: THREE.Group;

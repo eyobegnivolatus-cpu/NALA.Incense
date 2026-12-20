@@ -2,6 +2,7 @@ import React from 'react';
 import { NALA_PHOTO_URL } from '../studio/types';
 import { NalaProduct, VALEA_PHOTO_URL } from '../data/nalaCatalog';
 import { normalizeImageUrl } from '../lib/githubSync';
+import igneusProductImg from '../assets/images/nala_chapter_midnight_1797764292904.jpg';
 
 interface ProductVisualProps {
   visualType: NalaProduct['visualType'];
@@ -47,7 +48,7 @@ export function ProductVisual({
     return (
       <div className="relative h-full w-full overflow-hidden bg-[#060C1B]">
         <img
-          src="/src/assets/images/nala_chapter_midnight_1797764292904.jpg"
+          src={igneusProductImg}
           alt={alt}
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.06]"

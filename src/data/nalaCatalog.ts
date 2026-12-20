@@ -79,7 +79,7 @@ export interface ScrollChapter {
   notes: string[];
 }
 
-export const VALEA_PHOTO_URL = '/assets/aistudio/1797604280206_5ec5bb15.jpg';
+export const VALEA_PHOTO_URL = `${import.meta.env.BASE_URL}assets/aistudio/1797604280206_5ec5bb15.jpg`;
 
 export const NALA_SETTINGS = {
   brand: 'NALA',
