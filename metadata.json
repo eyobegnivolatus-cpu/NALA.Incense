@@ -1,0 +1,6 @@
+{
+  "name": "NALA IGNEUS — 3D Perfume Commercial Studio",
+  "description": "Recreate the sample perfume commercial shot-for-shot with the NALA IGNEUS 3D bottle, synchronized audio, side-by-side comparison, interactive orbit view, and video export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

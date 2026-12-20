@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NALA | نالا — Mastic &amp; Incense | Addis Ababa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Inter:wght@300;400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        borderRadius: {
+          none: '0px',
+          DEFAULT: '0px',
+          sm: '0px',
+          md: '0px',
+          lg: '0px',
+          xl: '0px',
+          '2xl': '0px',
+          '3xl': '0px',
+          full: '0px'
+        },
+        extend: {
+          colors: {
+            navy: {
+              abyss: '#050B18',
+              deep: '#0A1428',
+              surface: '#0F1D3A',
+              royal: '#14234A',
+              indigo: '#1E1B5C',
+              ice: '#CBD5E1',
+              steel: '#94A3B8'
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            arabic: ['"Noto Naskh Arabic"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Strictly 0px architectural corners across every element */
+    *, *::before, *::after {
+      border-radius: 0px !important;
+    }
+
+    body {
+      background-color: #050B18;
+      color: #FFFFFF;
+    }
+
+    /* Atmospheric deep midnight navy & royal indigo radial washes */
+    .navy-atmosphere {
+      background-color: #050B18;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% 12%, rgba(30, 27, 92, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 28%, rgba(20, 35, 74, 0.55) 0%, transparent 70%),
+        radial-gradient(ellipse 70% 50% at 50% 80%, rgba(30, 27, 92, 0.38) 0%, transparent 75%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+    }
+
+    /* Frosted navy glass panel */
+    .glass-panel {
+      background: rgba(10, 22, 48, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.10),
+        0 20px 50px rgba(2, 6, 18, 0.55);
+    }
+
+    /* Interactive frosted glass card */
+    .glass-card {
+      background: rgba(10, 22, 48, 0.52);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .glass-card:hover {
+      background: rgba(20, 35, 74, 0.68);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Glass bar for sticky header */
+    .glass-bar {
+      background: rgba(5, 11, 24, 0.82);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Brushed silver-steel accent (no yellow/gold) */
+    .silver-steel {
+      background: linear-gradient(90deg, #64748B 0%, #E2E8F0 42%, #94A3B8 72%, #475569 100%);
+    }
+
+    /* Smoked navy bottle glass */
+    .smoked-navy-glass {
+      background: linear-gradient(145deg, rgba(20, 35, 74, 0.88) 0%, rgba(5, 11, 24, 0.96) 60%, rgba(30, 27, 92, 0.85) 100%);
+    }
+
+    /* Slideshow progress bar */
+    @keyframes slideProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .slide-progress-active {
+      animation: slideProgress 5s linear forwards;
+    }
+    .slide-progress-paused {
+      animation-play-state: paused;
+    }
+
+    /* Minimal sharp scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #050B18; }
+    ::-webkit-scrollbar-thumb { background: #1E1B5C; }
+    ::-webkit-scrollbar-thumb:hover { background: #FFFFFF; }
+    /* Mobile-only polish: keep desktop layout untouched */
+    @media (max-width: 639px) {
+      #admin-view .admin-tab {
+        flex: 1 1 45%;
+        text-align: center;
+        padding-left: 0.65rem;
+        padding-right: 0.65rem;
+        border-left: 0 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      #admin-announcements-list > div,
+      #admin-products-list > div,
+      #admin-slides-list > div {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #hero-carousel-viewport {
+        min-height: 0;
+      }
+      #product-grid .h-60,
+      #hero-carousel-viewport .h-60 {
+        height: 12.5rem;
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Inter", system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-y-0{top:0px;bottom:0px}.-top-24{top:-6rem}.bottom-0{bottom:0px}.bottom-4{bottom:1rem}.left-1\/4{left:25%}.left-4{left:1rem}.right-0{right:0px}.right-4{right:1rem}.top-0{top:0px}.bottom-3{bottom:0.75rem}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.col-span-full{grid-column:1 / -1}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:0.5rem;margin-bottom:0.5rem}.my-6{margin-top:1.5rem;margin-bottom:1.5rem}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.mt-1{margin-top:0.25rem}.mt-6{margin-top:1.5rem}.mb-3{margin-bottom:0.75rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-20{height:5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-9{height:2.25rem}.h-\[440px\]{height:440px}.h-\[520px\]{height:520px}.h-12{height:3rem}.h-3{height:0.75rem}.h-32{height:8rem}.h-36{height:9rem}.h-60{height:15rem}.h-7{height:1.75rem}.h-\[1px\]{height:1px}.h-\[2px\]{height:2px}.h-full{height:100%}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.min-h-\[430px\]{min-height:430px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-\[440px\]{width:440px}.w-\[520px\]{width:520px}.w-auto{width:auto}.w-full{width:100%}.w-0{width:0px}.w-12{width:3rem}.w-16{width:4rem}.w-20{width:5rem}.w-24{width:6rem}.w-28{width:7rem}.w-3{width:0.75rem}.w-32{width:8rem}.w-40{width:10rem}.w-8{width:2rem}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-md{max-width:28rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.rotate-45{--tw-rotate:45deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.gap-1\.5{gap:0.375rem}.gap-x-6{column-gap:1.5rem}.gap-y-2{row-gap:0.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.border{border-width:1px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.border-white\/30{border-color:rgb(255 255 255 / 0.3)}.border-white\/40{border-color:rgb(255 255 255 / 0.4)}.border-l-white{--tw-border-opacity:1;border-left-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.bg-navy-abyss{--tw-bg-opacity:1;background-color:rgb(5 11 24 / var(--tw-bg-opacity, 1))}.bg-navy-abyss\/80{background-color:rgb(5 11 24 / 0.8)}.bg-navy-abyss\/85{background-color:rgb(5 11 24 / 0.85)}.bg-navy-abyss\/90{background-color:rgb(5 11 24 / 0.9)}.bg-navy-deep\/95{background-color:rgb(10 20 40 / 0.95)}.bg-navy-indigo\/40{background-color:rgb(30 27 92 / 0.4)}.bg-navy-indigo\/90{background-color:rgb(30 27 92 / 0.9)}.bg-navy-royal\/45{background-color:rgb(20 35 74 / 0.45)}.bg-navy-steel{--tw-bg-opacity:1;background-color:rgb(148 163 184 / var(--tw-bg-opacity, 1))}.bg-navy-surface{--tw-bg-opacity:1;background-color:rgb(15 29 58 / var(--tw-bg-opacity, 1))}.bg-navy-surface\/80{background-color:rgb(15 29 58 / 0.8)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-navy-abyss\/40{background-color:rgb(5 11 24 / 0.4)}.bg-navy-abyss\/50{background-color:rgb(5 11 24 / 0.5)}.bg-navy-abyss\/60{background-color:rgb(5 11 24 / 0.6)}.bg-navy-abyss\/70{background-color:rgb(5 11 24 / 0.7)}.bg-navy-deep\/50{background-color:rgb(10 20 40 / 0.5)}.bg-navy-ice{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-navy-indigo{--tw-bg-opacity:1;background-color:rgb(30 27 92 / var(--tw-bg-opacity, 1))}.bg-navy-indigo\/75{background-color:rgb(30 27 92 / 0.75)}.bg-navy-indigo\/80{background-color:rgb(30 27 92 / 0.8)}.bg-navy-royal{--tw-bg-opacity:1;background-color:rgb(20 35 74 / var(--tw-bg-opacity, 1))}.bg-navy-surface\/50{background-color:rgb(15 29 58 / 0.5)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/35{background-color:rgb(255 255 255 / 0.35)}.object-cover{object-fit:cover}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-2{padding:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-16{padding-top:4rem;padding-bottom:4rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.pb-10{padding-bottom:2.5rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pb-8{padding-bottom:2rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-20{padding-top:5rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.font-sans{font-family:"Inter", system-ui, sans-serif}.font-arabic{font-family:"Noto Naskh Arabic", serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-serif{font-family:"Cormorant Garamond", Georgia, serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[7px\]{font-size:7px}.text-\[8px\]{font-size:8px}.font-light{font-weight:300}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.leading-\[1\.06\]{line-height:1.06}.tracking-\[0\.06em\]{letter-spacing:0.06em}.tracking-\[0\.12em\]{letter-spacing:0.12em}.tracking-\[0\.14em\]{letter-spacing:0.14em}.tracking-\[0\.16em\]{letter-spacing:0.16em}.tracking-\[0\.18em\]{letter-spacing:0.18em}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.24em\]{letter-spacing:0.24em}.tracking-\[0\.26em\]{letter-spacing:0.26em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-widest{letter-spacing:0.1em}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-navy-abyss{--tw-text-opacity:1;color:rgb(5 11 24 / var(--tw-text-opacity, 1))}.text-navy-ice{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-navy-royal{--tw-text-opacity:1;color:rgb(20 35 74 / var(--tw-text-opacity, 1))}.text-navy-steel{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-white\/25{color:rgb(255 255 255 / 0.25)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/95{color:rgb(255 255 255 / 0.95)}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-navy-steel::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.accent-white{accent-color:#fff}.blur-\[110px\]{--tw-blur:blur(110px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-2xl{--tw-backdrop-blur:blur(40px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-white *::selection{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.selection\:text-navy-abyss *::selection{--tw-text-opacity:1;color:rgb(5 11 24 / var(--tw-text-opacity, 1))}.selection\:bg-white::selection{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.selection\:text-navy-abyss::selection{--tw-text-opacity:1;color:rgb(5 11 24 / var(--tw-text-opacity, 1))}.file\:mr-3::file-selector-button{margin-right:0.75rem}.file\:h-9::file-selector-button{height:2.25rem}.file\:border::file-selector-button{border-width:1px}.file\:border-white\/20::file-selector-button{border-color:rgb(255 255 255 / 0.2)}.file\:bg-navy-abyss::file-selector-button{--tw-bg-opacity:1;background-color:rgb(5 11 24 / var(--tw-bg-opacity, 1))}.file\:px-3::file-selector-button{padding-left:0.75rem;padding-right:0.75rem}.file\:text-\[10px\]::file-selector-button{font-size:10px}.file\:uppercase::file-selector-button{text-transform:uppercase}.file\:tracking-\[0\.16em\]::file-selector-button{letter-spacing:0.16em}.file\:text-white::file-selector-button{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:bg-navy-ice:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:text-navy-abyss:hover{--tw-text-opacity:1;color:rgb(5 11 24 / var(--tw-text-opacity, 1))}.hover\:text-navy-ice:hover{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-white:focus{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:text-navy-ice{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:left-auto{left:auto}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:min-h-\[460px\]{min-height:460px}.sm\:w-full{width:100%}.sm\:max-w-sm{max-width:24rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:gap-4{gap:1rem}.sm\:self-auto{align-self:auto}.sm\:whitespace-normal{white-space:normal}.sm\:p-10{padding:2.5rem}.sm\:p-8{padding:2rem}.sm\:p-12{padding:3rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-14{padding-top:3.5rem;padding-bottom:3.5rem}.sm\:py-24{padding-top:6rem;padding-bottom:6rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-\[11px\]{font-size:11px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:tracking-\[0\.18em\]{letter-spacing:0.18em}}@media (min-width: 768px){.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-end{align-items:flex-end}.md\:justify-end{justify-content:flex-end}.md\:text-right{text-align:right}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-end{align-items:flex-end}.lg\:border-b-0{border-bottom-width:0px}.lg\:border-r{border-right-width:1px}.lg\:text-6xl{font-size:3.75rem;line-height:1}}</style></head>
+<body class="navy-atmosphere font-sans antialiased text-white selection:bg-white selection:text-navy-abyss overflow-x-hidden min-h-screen" style="">
+
+  <!-- Admin Password Gate Modal -->
+  <div id="admin-gate-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
+    <div onclick="closeAdminGate()" class="fixed inset-0 bg-navy-abyss/85 backdrop-blur-md"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <form onsubmit="submitAdminGate(event)" class="pointer-events-auto glass-panel bg-navy-deep/95 max-w-md w-full p-6 sm:p-8 space-y-5 border border-white/20">
+        <div class="flex items-start justify-between border-b border-white/15 pb-4">
+          <div>
+            <span class="block text-[10px] uppercase tracking-[0.24em] text-navy-steel">RESTRICTED CONSOLE</span>
+            <h2 id="admin-gate-title" class="font-serif text-3xl text-white mt-1">Admin Access</h2>
+          </div>
+          <button type="button" onclick="closeAdminGate()" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.18em] text-navy-ice hover:text-white">
+            ESC
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <label for="admin-passcode-input" class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Passcode</label>
+          <input id="admin-passcode-input" type="password" autocomplete="current-password" placeholder="Enter passcode" class="w-full h-11 px-3.5 bg-navy-abyss/90 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+          <p id="admin-gate-error" class="hidden text-[11px] text-rose-300 tracking-[0.06em]">Invalid passcode.</p>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="submit" class="flex-1 h-11 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice transition-colors">
+            UNLOCK
+          </button>
+          <button type="button" onclick="closeAdminGate()" class="h-11 px-5 glass-card text-white text-[11px] uppercase tracking-[0.18em]">
+            CANCEL
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: STOREFRONT (#store)                                           -->
+  <!-- ===================================================================== -->
+  <div id="store-view" class="hidden">
+
+    <!-- Live Announcement Banner (Shown when showInBanner && published) -->
+    <div id="top-announcement-bar" class="border-b border-white/15 bg-navy-indigo/90 text-white hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4 text-[11px] tracking-[0.12em]">
+        <div class="flex flex-wrap items-center gap-3 min-w-0">
+          <span id="banner-category" class="px-2 py-0.5 bg-white text-navy-abyss font-semibold uppercase tracking-[0.18em] text-[10px] shrink-0">NEW PRODUCT</span>
+          <span id="banner-message" class="text-white/95 truncate sm:whitespace-normal">Our signature spiced oud Ma’amoul Dossari is now available in a 500g apothecary glass jar for Addis Ababa delivery.</span>
+          <a id="banner-cta" href="#collection" class="underline underline-offset-4 text-navy-ice hover:text-white uppercase tracking-[0.16em] text-[10px] shrink-0">SHOP COLLECTION</a>
+        </div>
+        <button onclick="dismissAnnouncementBanner()" class="text-navy-ice hover:text-white text-xs uppercase tracking-[0.18em] px-2 py-1 shrink-0" aria-label="Dismiss announcement">
+          [X]
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Provenance Strip -->
+    <div class="border-b border-white/15 bg-navy-abyss/90 text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-navy-steel">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between gap-2">
+        <span id="store-provenance-text" class="truncate">ADDIS ABABA, ETHIOPIA — SMALL-BATCH APOTHECARY</span>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="store-source-badge" class="hidden sm:inline text-[9px] tracking-[0.18em] px-2 py-0.5 border border-white/15 text-navy-ice">LIVE GITHUB DATA</span>
+          <a id="strip-ig-link" href="https://www.instagram.com/nala.incense" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">@NALA.INCENSE</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Frosted Glass Navbar -->
+    <header class="sticky top-0 z-40 glass-bar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+        <!-- Brand Mark -->
+        <a href="#store" class="flex items-center gap-3.5 focus:outline-none shrink-0">
+          <div class="w-10 h-10 glass-panel flex items-center justify-center">
+            <svg viewBox="0 0 40 40" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polyline points="20,4 18,8 22,11 20,14" stroke="#CBD5E1" stroke-width="1.2"></polyline>
+              <polygon points="15,16 25,16 22,20 18,20" stroke="#FFFFFF" stroke-width="1.2"></polygon>
+              <line x1="18" y1="20" x2="11" y2="35" stroke="#FFFFFF" stroke-width="1.4"></line>
+              <line x1="22" y1="20" x2="29" y2="35" stroke="#FFFFFF" stroke-width="1.4"></line>
+              <line x1="14" y1="29" x2="26" y2="29" stroke="#CBD5E1" stroke-width="1.2"></line>
+            </svg>
+          </div>
+          <div class="flex items-baseline gap-2.5">
+            <span class="font-serif text-2xl sm:text-3xl tracking-[0.2em] text-white font-medium">NALA</span>
+            <span class="text-white/25 font-light">|</span>
+            <span class="font-arabic text-xl sm:text-2xl text-white font-medium">نالا</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8 text-xs uppercase tracking-[0.2em] text-navy-ice font-medium">
+          <a href="#collection" onclick="filterProducts('all')" class="hover:text-white transition-colors">Collection</a>
+          <a href="#announcements" class="hover:text-white transition-colors">Announcements</a>
+          <a href="#ritual" class="hover:text-white transition-colors">Ritual</a>
+        </nav>
+
+        <!-- Actions: Prominent Admin Button + Bag Button -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="switchView('admin')" class="h-11 px-4 glass-card text-white text-[11px] uppercase tracking-[0.18em] font-medium hover:bg-white hover:text-navy-abyss transition-colors flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+            <span class="hidden sm:inline">ADMIN</span>
+          </button>
+
+          <button onclick="toggleCart(true)" class="h-11 px-4 sm:px-5 bg-white text-navy-abyss text-xs uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice transition-colors flex items-center gap-2 border border-white">
+            <span>BAG</span>
+            <span class="text-navy-royal">(<span id="cart-count">0</span>)</span>
+          </button>
+
+          <button onclick="toggleMobileMenu()" class="md:hidden h-11 w-11 glass-panel flex items-center justify-center text-white" aria-label="Menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden md:hidden bg-navy-deep/95 backdrop-blur-xl border-t border-white/15 px-4 py-4 space-y-2 text-xs uppercase tracking-[0.2em]">
+        <a href="#collection" onclick="filterProducts('all'); toggleMobileMenu();" class="block py-2.5 border-b border-white/10 text-white">Collection</a>
+        <a href="#announcements" onclick="toggleMobileMenu();" class="block py-2.5 border-b border-white/10 text-white">Announcements</a>
+        <a href="#ritual" onclick="toggleMobileMenu();" class="block py-2.5 border-b border-white/10 text-white">Ritual</a>
+        <button onclick="switchView('admin'); toggleMobileMenu();" class="block w-full text-left py-2.5 uppercase tracking-[0.2em] text-navy-ice">Admin Console</button>
+      </div>
+    </header>
+
+    <!-- Hero Product Slideshow / Carousel -->
+    <section id="slideshow" class="relative border-b border-white/15 overflow-hidden select-none" onmouseenter="pauseSlideshow()" onmouseleave="resumeSlideshow()">
+      <div class="pointer-events-none absolute -top-24 left-1/4 w-[520px] h-[520px] bg-navy-indigo/40 blur-[120px]"></div>
+      <div class="pointer-events-none absolute bottom-0 right-1/6 w-[440px] h-[440px] bg-navy-royal/45 blur-[110px]"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14 relative z-10">
+        <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-6">
+          <div class="flex items-center gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-navy-ice">
+            <span>FEATURED ARCHIVE</span>
+            <span class="text-white/25">|</span>
+            <span class="font-arabic text-base text-white">بخور بلمسة معاصرة</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="prevSlide()" aria-label="Previous slide" class="w-10 h-10 glass-card text-white flex items-center justify-center hover:bg-white hover:text-navy-abyss transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            <button onclick="nextSlide()" aria-label="Next slide" class="w-10 h-10 glass-card text-white flex items-center justify-center hover:bg-white hover:text-navy-abyss transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="hero-carousel-viewport" class="glass-panel min-h-[430px] sm:min-h-[460px] grid grid-cols-1 lg:grid-cols-12 items-stretch overflow-hidden">
+        <div class="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-white/15 bg-navy-abyss/60 flex flex-col justify-between p-8 sm:p-12">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-navy-ice">
+            <span>01 / 03</span>
+            <span>ADDIS ABABA, ETHIOPIA</span>
+          </div>
+          <div class="my-6 flex items-center justify-center">
+            <div class="w-full max-w-sm border border-white/15 bg-navy-deep/50">
+              
+          <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 overflow-hidden relative">
+            <img src="https://drive.google.com/thumbnail?id=19Z9zOoZgQClj4_5eDwqX6DwsW7uz54nX&amp;sz=w1600" alt="NALA Product" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none" class="w-full h-full items-center justify-center text-[10px] uppercase tracking-[0.2em] text-navy-steel">NALA | نالا</div>
+          </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-steel">
+            <span>NALA | نالا</span>
+            <span>SMALL-BATCH APOTHECARY</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-8">
+          <div class="space-y-5">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 bg-navy-abyss/80 border border-white/20 text-[10px] uppercase tracking-[0.22em] text-navy-ice">SIGNATURE DARK BAKHOOR</span>
+              <span class="text-white/25">|</span>
+              <span class="font-arabic text-xl text-white">معمول دوسري</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.06]">Ma'amoul Dossari</h1>
+            <p class="text-sm sm:text-base text-navy-ice leading-relaxed font-light max-w-lg">Hand-rolled bakhoor spheres steeped in aged oud oils, powdered sandalwood, and smoked resins—now available in NALA’s larger signature dark navy glass jar.</p>
+          </div>
+          <div class="space-y-6 pt-6 border-t border-white/15">
+            <div class="flex items-baseline justify-between">
+              <span class="text-[10px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+              <span class="font-serif text-2xl sm:text-3xl text-white">From 1,450 ETB</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="addToCart('maamoul-dossari')" class="h-12 px-6 bg-white text-navy-abyss text-xs uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice transition-colors">ADD TO BAG</button>
+              <button onclick="openQuickView('maamoul-dossari')" class="h-12 px-6 glass-card text-white text-xs uppercase tracking-[0.2em] font-medium">VIEW SPECS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+        <div id="carousel-indicators" class="grid gap-2 sm:gap-4 mt-6" style="grid-template-columns: repeat(3, minmax(0px, 1fr));">
+          <button onclick="goToSlide(0)" class="text-left group focus:outline-none space-y-2">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-white">
+              <span>01</span>
+              <span class="hidden sm:inline truncate ml-2">Ma'amoul Dossari</span>
+            </div>
+            <div class="w-full h-[2px] bg-white/15 overflow-hidden">
+              <div class="h-full bg-white slide-progress-active "></div>
+            </div>
+          </button>
+          <button onclick="goToSlide(1)" class="text-left group focus:outline-none space-y-2">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-navy-steel group-hover:text-navy-ice">
+              <span>02</span>
+              <span class="hidden sm:inline truncate ml-2">Scented Mastic Gems</span>
+            </div>
+            <div class="w-full h-[2px] bg-white/15 overflow-hidden">
+              <div class="h-full bg-white w-0 "></div>
+            </div>
+          </button>
+          <button onclick="goToSlide(2)" class="text-left group focus:outline-none space-y-2">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-navy-steel group-hover:text-navy-ice">
+              <span>03</span>
+              <span class="hidden sm:inline truncate ml-2">IGNEUS Eau de Mist</span>
+            </div>
+            <div class="w-full h-[2px] bg-white/15 overflow-hidden">
+              <div class="h-full bg-white w-0 "></div>
+            </div>
+          </button></div>
+      </div>
+    </section>
+
+    <!-- Announcements & Events Section -->
+    <section id="announcements" class="max-w-7xl mx-auto px-4 sm:px-8 pt-20 pb-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-white/15 pb-6 mb-10 gap-4">
+        <div class="space-y-2">
+          <span class="text-[11px] uppercase tracking-[0.26em] text-navy-ice">DISPATCH &amp; EVENTS</span>
+          <h2 class="font-serif text-3xl sm:text-5xl text-white font-normal">Announcements</h2>
+        </div>
+        <button onclick="switchView('admin'); switchAdminTab('announcements');" class="text-[11px] uppercase tracking-[0.2em] text-navy-ice hover:text-white border border-white/15 px-4 py-2 glass-card self-start sm:self-auto">
+          MANAGE IN ADMIN →
+        </button>
+      </div>
+      <div id="announcements-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><div class="col-span-full glass-panel p-8 text-center text-xs text-navy-steel uppercase tracking-[0.2em]">NO ACTIVE ANNOUNCEMENTS</div></div>
+    </section>
+
+    <!-- Product Collection Section -->
+    <section id="collection" class="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-white/15 pb-8 mb-12 gap-6">
+        <div class="space-y-2">
+          <span class="text-[11px] uppercase tracking-[0.26em] text-navy-ice">APOTHECARY INDEX</span>
+          <h2 class="font-serif text-4xl sm:text-5xl text-white font-normal">The Collection</h2>
+        </div>
+
+        <div class="flex flex-wrap glass-panel">
+          <button onclick="filterProducts('all')" data-cat="all" class="filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-semibold bg-white text-navy-abyss transition-colors">ALL</button>
+          <button onclick="filterProducts('bakhoor')" data-cat="bakhoor" class="filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-medium text-white hover:bg-white/10 border-l border-white/15 transition-colors">BAKHOOR &amp; MA'AMOUL</button>
+          <button onclick="filterProducts('mastic')" data-cat="mastic" class="filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-medium text-white hover:bg-white/10 border-l border-white/15 transition-colors">SCENTED MASTIC</button>
+          <button onclick="filterProducts('burners')" data-cat="burners" class="filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-medium text-white hover:bg-white/10 border-l border-white/15 transition-colors">BURNERS</button>
+          <button onclick="filterProducts('mists')" data-cat="mists" class="filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-medium text-white hover:bg-white/10 border-l border-white/15 transition-colors">EAU DE MIST</button>
+        </div>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <article class="glass-card flex flex-col justify-between">
+            <div>
+              <div class="px-6 py-3 border-b border-white/15 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-ice">
+                <span>NALA // ITEM</span>
+                <span class="font-arabic text-sm text-white">معمول دوسري</span>
+              </div>
+              <div onclick="openQuickView('maamoul-dossari')" class="cursor-pointer overflow-hidden">
+                
+          <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 overflow-hidden relative">
+            <img src="https://drive.google.com/thumbnail?id=19Z9zOoZgQClj4_5eDwqX6DwsW7uz54nX&amp;sz=w1600" alt="NALA Product" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none" class="w-full h-full items-center justify-center text-[10px] uppercase tracking-[0.2em] text-navy-steel">NALA | نالا</div>
+          </div>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 onclick="openQuickView('maamoul-dossari')" class="font-serif text-2xl text-white hover:text-navy-ice cursor-pointer">Ma'amoul Dossari</h3>
+                    <p class="text-xs text-navy-ice mt-0.5">250g Glass Jar</p>
+                  </div>
+                  <button onclick="openQuickView('maamoul-dossari')" class="text-[10px] uppercase tracking-[0.18em] text-white border border-white/25 px-2.5 py-1 hover:bg-white hover:text-navy-abyss shrink-0">NOTES</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Aged Oud</span><span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Sandalwood</span><span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Smoked Resin</span><span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Cardamom</span>
+                </div>
+                <div class="grid grid-cols-2 border border-white/20">
+                  
+                    <button onclick="selectVariant('maamoul-dossari', 0)" class="px-3 py-2 text-[11px] text-left  bg-white text-navy-abyss font-semibold">
+                      <span class="block truncate">250g Glass Jar</span>
+                    </button>
+                    <button onclick="selectVariant('maamoul-dossari', 1)" class="px-3 py-2 text-[11px] text-left border-l border-white/20 bg-navy-abyss/40 text-white hover:bg-white/10">
+                      <span class="block truncate">500g Glass Jar</span>
+                    </button>
+                </div>
+              </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/15 bg-navy-abyss/50 flex items-center justify-between">
+              <div>
+                <span class="block text-[9px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+                <span class="font-serif text-xl text-white font-medium">1,450 ETB</span>
+              </div>
+              <button onclick="addToCart('maamoul-dossari')" class="h-10 px-5 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">ADD TO BAG</button>
+            </div>
+          </article>
+          <article class="glass-card flex flex-col justify-between">
+            <div>
+              <div class="px-6 py-3 border-b border-white/15 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-ice">
+                <span>NALA // ITEM</span>
+                <span class="font-arabic text-sm text-white">مستكة معطرة</span>
+              </div>
+              <div onclick="openQuickView('scented-mastic-gems')" class="cursor-pointer overflow-hidden">
+                
+          <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 overflow-hidden relative">
+            <img src="https://drive.google.com/thumbnail?id=10yQ4rRGorgJBiYdhI3bH_fm4AWYMY8pV&amp;sz=w1600" alt="NALA Product" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none" class="w-full h-full items-center justify-center text-[10px] uppercase tracking-[0.2em] text-navy-steel">NALA | نالا</div>
+          </div>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 onclick="openQuickView('scented-mastic-gems')" class="font-serif text-2xl text-white hover:text-navy-ice cursor-pointer">Scented Mastic Gems</h3>
+                    <p class="text-xs text-navy-ice mt-0.5">100g Acrylic Box</p>
+                  </div>
+                  <button onclick="openQuickView('scented-mastic-gems')" class="text-[10px] uppercase tracking-[0.18em] text-white border border-white/25 px-2.5 py-1 hover:bg-white hover:text-navy-abyss shrink-0">NOTES</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Chios Mastic</span><span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Damask Rose</span><span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">White Musk</span><span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">Iris</span>
+                </div>
+                <div class="grid grid-cols-2 border border-white/20">
+                  
+                    <button onclick="selectVariant('scented-mastic-gems', 0)" class="px-3 py-2 text-[11px] text-left  bg-white text-navy-abyss font-semibold">
+                      <span class="block truncate">100g Acrylic Box</span>
+                    </button>
+                    <button onclick="selectVariant('scented-mastic-gems', 1)" class="px-3 py-2 text-[11px] text-left border-l border-white/20 bg-navy-abyss/40 text-white hover:bg-white/10">
+                      <span class="block truncate">200g Glass Box</span>
+                    </button>
+                </div>
+              </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/15 bg-navy-abyss/50 flex items-center justify-between">
+              <div>
+                <span class="block text-[9px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+                <span class="font-serif text-xl text-white font-medium">950 ETB</span>
+              </div>
+              <button onclick="addToCart('scented-mastic-gems')" class="h-10 px-5 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">ADD TO BAG</button>
+            </div>
+          </article>
+          <article class="glass-card flex flex-col justify-between">
+            <div>
+              <div class="px-6 py-3 border-b border-white/15 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-ice">
+                <span>NALA // ITEM</span>
+                <span class="font-arabic text-sm text-white">عطر إغنيوس</span>
+              </div>
+              <div onclick="openQuickView('igneus-eau-de-mist')" class="cursor-pointer overflow-hidden">
+                
+          <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 overflow-hidden relative">
+            <img src="https://drive.google.com/thumbnail?id=1VZcjtPhGPXGhGDy7kjRXWPpebMG0yGa0&amp;sz=w1600" alt="NALA Product" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none" class="w-full h-full items-center justify-center text-[10px] uppercase tracking-[0.2em] text-navy-steel">NALA | نالا</div>
+          </div>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 onclick="openQuickView('igneus-eau-de-mist')" class="font-serif text-2xl text-white hover:text-navy-ice cursor-pointer">IGNEUS Eau de Mist</h3>
+                    <p class="text-xs text-navy-ice mt-0.5">100ml Atomizer</p>
+                  </div>
+                  <button onclick="openQuickView('igneus-eau-de-mist')" class="text-[10px] uppercase tracking-[0.18em] text-white border border-white/25 px-2.5 py-1 hover:bg-white hover:text-navy-abyss shrink-0">NOTES</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  
+                </div>
+                <div class="grid grid-cols-1 border border-white/20">
+                  
+                    <button onclick="selectVariant('igneus-eau-de-mist', 0)" class="px-3 py-2 text-[11px] text-left  bg-white text-navy-abyss font-semibold">
+                      <span class="block truncate">100ml Atomizer</span>
+                    </button>
+                </div>
+              </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/15 bg-navy-abyss/50 flex items-center justify-between">
+              <div>
+                <span class="block text-[9px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+                <span class="font-serif text-xl text-white font-medium">2,000 ETB</span>
+              </div>
+              <button onclick="addToCart('igneus-eau-de-mist')" class="h-10 px-5 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">ADD TO BAG</button>
+            </div>
+          </article>
+          <article class="glass-card flex flex-col justify-between">
+            <div>
+              <div class="px-6 py-3 border-b border-white/15 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-ice">
+                <span>NALA // ITEM</span>
+                <span class="font-arabic text-sm text-white"></span>
+              </div>
+              <div onclick="openQuickView('nala-discovery-gift-box')" class="cursor-pointer overflow-hidden">
+                
+          <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 overflow-hidden relative">
+            <img src="https://drive.google.com/thumbnail?id=1l1Bc-ncV0mPrFAydhPUF2pQUBStuRopD&amp;sz=w1600" alt="NALA Product" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none" class="w-full h-full items-center justify-center text-[10px] uppercase tracking-[0.2em] text-navy-steel">NALA | نالا</div>
+          </div>
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 onclick="openQuickView('nala-discovery-gift-box')" class="font-serif text-2xl text-white hover:text-navy-ice cursor-pointer">valea</h3>
+                    <p class="text-xs text-navy-ice mt-0.5">3-Piece Curated Set</p>
+                  </div>
+                  <button onclick="openQuickView('nala-discovery-gift-box')" class="text-[10px] uppercase tracking-[0.18em] text-white border border-white/25 px-2.5 py-1 hover:bg-white hover:text-navy-abyss shrink-0">NOTES</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  
+                </div>
+                <div class="grid grid-cols-1 border border-white/20">
+                  
+                    <button onclick="selectVariant('nala-discovery-gift-box', 0)" class="px-3 py-2 text-[11px] text-left  bg-white text-navy-abyss font-semibold">
+                      <span class="block truncate">3-Piece Curated Set</span>
+                    </button>
+                </div>
+              </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/15 bg-navy-abyss/50 flex items-center justify-between">
+              <div>
+                <span class="block text-[9px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+                <span class="font-serif text-xl text-white font-medium">3,400 ETB</span>
+              </div>
+              <button onclick="addToCart('nala-discovery-gift-box')" class="h-10 px-5 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">ADD TO BAG</button>
+            </div>
+          </article></div>
+    </section>
+
+    <!-- Ritual & Craft Section -->
+    <section id="ritual" class="border-y border-white/15 py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-white/15 pb-8 mb-12 gap-6">
+          <div class="space-y-2">
+            <span class="text-[11px] uppercase tracking-[0.26em] text-navy-ice">RITUAL &amp; CRAFT</span>
+            <h2 class="font-serif text-4xl sm:text-5xl font-normal text-white">Three Methods of Diffusion</h2>
+          </div>
+          <p class="font-arabic text-2xl text-white">بخور بلمسة معاصرة</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-panel p-8 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-navy-ice border-b border-white/10 pb-3">
+                <span>01 // TRADITIONAL</span><span>EMBER HEAT</span>
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-normal">Charcoal &amp; Mabkhara</h3>
+              <p class="text-sm text-navy-ice leading-relaxed font-light">
+                Ignite a natural charcoal disc inside your Architectural Ceramic Mabkhara. Allow a fine layer of white ash to form before placing one sphere of Ma’amoul Dossari or Dark Resin Shavings.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/15 text-[10px] uppercase tracking-[0.2em] text-white">PAIRING: MA'AMOUL DOSSARI &amp; DARK RESIN</div>
+          </div>
+
+          <div class="glass-panel p-8 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-navy-ice border-b border-white/10 pb-3">
+                <span>02 // CONTEMPORARY</span><span>CONTROLLED HEAT</span>
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-normal">Electric Diffuser</h3>
+              <p class="text-sm text-navy-ice leading-relaxed font-light">
+                Scented Mastic Gems are formulated for gentle, low-smoke ceramic warming. Place two or three jewel-cut pieces onto a foil-lined dish inside an electric incense diffuser.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/15 text-[10px] uppercase tracking-[0.2em] text-white">PAIRING: SCENTED MASTIC GEMS</div>
+          </div>
+
+          <div class="glass-panel p-8 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-navy-ice border-b border-white/10 pb-3">
+                <span>03 // SILLAGE</span><span>TEXTILE FIXATION</span>
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl text-white font-normal">Layering with IGNEUS Mist</h3>
+              <p class="text-sm text-navy-ice leading-relaxed font-light">
+                Mist garments, shawls, or interior drapes lightly with IGNEUS Eau de Mist prior to passing them above rising bakhoor smoke to anchor a nuanced personal trail.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-white/15 text-[10px] uppercase tracking-[0.2em] text-white">PAIRING: IGNEUS EAU DE MIST (100ML)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Navy Glass Footer -->
+    <footer class="bg-navy-abyss/90 backdrop-blur-xl text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-14">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-white/15">
+          <div class="space-y-3">
+            <div id="footer-brand-lock" class="flex items-baseline gap-3 cursor-pointer select-none" title="NALA | نالا">
+              <span class="font-serif text-2xl tracking-[0.2em] text-white">NALA</span>
+              <span class="text-white/25">|</span>
+              <span class="font-arabic text-xl text-white">نالا</span>
+            </div>
+            <p class="font-arabic text-base text-navy-ice">بخور بلمسة معاصرة</p>
+            <p id="footer-location-text" class="text-xs text-navy-steel">Addis Ababa, Ethiopia</p>
+          </div>
+          <div class="space-y-3">
+            <h4 class="text-[11px] uppercase tracking-[0.22em] text-navy-ice font-semibold">COLLECTION</h4>
+            <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-[0.16em] text-white/80">
+              <a href="#collection" onclick="filterProducts('bakhoor')" class="hover:text-white">Bakhoor &amp; Ma'amoul</a>
+              <a href="#collection" onclick="filterProducts('mastic')" class="hover:text-white">Scented Mastic</a>
+              <a href="#collection" onclick="filterProducts('burners')" class="hover:text-white">Burners</a>
+              <a href="#collection" onclick="filterProducts('mists')" class="hover:text-white">Eau de Mist</a>
+            </div>
+          </div>
+          <div class="space-y-3 md:text-right">
+            <h4 class="text-[11px] uppercase tracking-[0.22em] text-navy-ice font-semibold">DIRECT CHANNELS</h4>
+            <div class="flex md:justify-end gap-5 text-xs uppercase tracking-[0.16em] text-white">
+              <a id="footer-ig-link" href="https://www.instagram.com/nala.incense" target="_blank" rel="noopener noreferrer" class="hover:text-navy-ice underline underline-offset-4">@nala.incense</a>
+              <button onclick="switchView('admin')" class="hover:text-navy-ice underline underline-offset-4 uppercase">ADMIN</button>
+            </div>
+          </div>
+        </div>
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-navy-steel">
+          <span>© 2026 NALA | نالا — MASTIC &amp; INCENSE.</span>
+          <span>POWERED BY GITHUB JSON API</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: LINKED ADMIN CONSOLE (#admin)                                 -->
+  <!-- ===================================================================== -->
+  <div id="admin-view" class="min-h-screen">
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 pointer-events-none sm:max-w-sm w-auto sm:w-full"></div>
+    <!-- Admin Header -->
+    <header class="sticky top-0 z-40 glass-bar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <button onclick="switchView('store')" class="h-10 px-4 glass-card text-white text-[11px] uppercase tracking-[0.18em] hover:bg-white hover:text-navy-abyss transition-colors shrink-0">
+            ← STOREFRONT
+          </button>
+          <div class="truncate">
+            <span class="block text-[10px] uppercase tracking-[0.22em] text-navy-steel">NALA | نالا</span>
+            <h1 class="font-serif text-xl sm:text-2xl text-white leading-tight truncate">Admin Console</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Live GitHub Sync Status Badge -->
+          <div class="hidden sm:flex items-center gap-2 px-3 h-10 glass-panel text-[10px] uppercase tracking-[0.18em]">
+            <span id="admin-sync-dot" class="w-2 h-2 bg-white inline-block"></span>
+            <span id="admin-sync-status" class="text-navy-ice">UNSAVED CHANGES</span>
+          </div>
+
+          <button onclick="pushToGitHub()" class="h-10 px-3 sm:px-4 bg-white text-navy-abyss text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] font-semibold hover:bg-navy-ice transition-colors whitespace-nowrap">
+            PUSH
+          </button>
+          <button onclick="lockAdmin()" class="h-10 px-3 sm:px-4 glass-card text-white text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] hover:bg-white hover:text-navy-abyss transition-colors whitespace-nowrap">
+            LOCK
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+      <!-- Unsaved Changes / Sync Bar -->
+      <div id="admin-dirty-banner" class="mb-6 glass-panel border-l-4 border-l-white px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <span class="uppercase tracking-[0.16em] text-white">UNSAVED CHANGES — PUSH TO GITHUB TO PUBLISH LIVE</span>
+        <span id="admin-last-synced" class="text-navy-steel text-[11px]"></span>
+      </div>
+
+      <!-- 5 Admin Navigation Tabs -->
+      <div class="flex flex-wrap glass-panel mb-8">
+        <button onclick="switchAdminTab('github')" data-tab="github" class="admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-semibold bg-white text-navy-abyss transition-colors">
+          1. GITHUB SYNC
+        </button>
+        <button onclick="switchAdminTab('announcements')" data-tab="announcements" class="admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium border-l border-white/15 text-white hover:bg-white/10 transition-colors">
+          2. ANNOUNCEMENTS
+        </button>
+        <button onclick="switchAdminTab('products')" data-tab="products" class="admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium border-l border-white/15 text-white hover:bg-white/10 transition-colors">
+          3. PRODUCTS
+        </button>
+        <button onclick="switchAdminTab('slides')" data-tab="slides" class="admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium border-l border-white/15 text-white hover:bg-white/10 transition-colors">
+          4. HERO SLIDESHOW
+        </button>
+        <button onclick="switchAdminTab('settings')" data-tab="settings" class="admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium border-l border-white/15 text-white hover:bg-white/10 transition-colors">
+          5. STORE SETTINGS
+        </button>
+      </div>
+
+      <!-- Tab Panel Container -->
+      <div id="admin-tab-github" class="admin-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Connection Form -->
+          <div class="lg:col-span-7 glass-panel p-6 sm:p-8 space-y-6">
+            <div class="border-b border-white/15 pb-4">
+              <span class="text-[10px] uppercase tracking-[0.22em] text-navy-steel">GITHUB REST API // CONTENTS</span>
+              <h2 class="font-serif text-3xl text-white mt-1">Repository Connection</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Repository Owner</label>
+                <input id="gh-owner" type="text" placeholder="e.g. username" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Repository Name</label>
+                <input id="gh-repo" type="text" placeholder="e.g. nala-incense-data" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Branch</label>
+                <input id="gh-branch" type="text" value="main" placeholder="main" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">JSON File Path</label>
+                <input id="gh-path" type="text" value="data.json" placeholder="data.json" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">GitHub Personal Access Token (PAT)</label>
+              <input id="gh-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <p class="text-[11px] text-navy-steel pt-1">
+                Security Notice: Stored <strong class="text-white">only in sessionStorage</strong> for this browser tab. Never commit tokens to your repository. Requires <code class="text-navy-ice">repo</code> (Contents read/write) permission.
+              </p>
+            </div>
+
+            <label class="flex items-center gap-2.5 text-xs text-navy-ice cursor-pointer pt-1">
+              <input id="gh-auto-sync" type="checkbox" checked="" onchange="saveGitHubConfig()" class="accent-white w-4 h-4">
+              <span>Auto-sync every change directly to GitHub</span>
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <label class="flex items-center gap-2.5 text-xs text-navy-ice cursor-pointer">
+                <input id="gh-bake-html" type="checkbox" checked="" onchange="saveGitHubConfig()" class="accent-white w-4 h-4">
+                <span>Also bake into HTML file on GitHub</span>
+              </label>
+              <div class="space-y-1">
+                <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">HTML File Path</label>
+                <input id="gh-html-path" type="text" value="index.html" placeholder="index.html" onchange="saveGitHubConfig()" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="saveGitHubConfig(); pullFromGitHub();" class="h-11 px-5 glass-card text-white text-[11px] uppercase tracking-[0.18em] font-medium hover:bg-white hover:text-navy-abyss transition-colors">
+                TEST CONNECTION &amp; PULL
+              </button>
+              <button onclick="saveGitHubConfig(); pushToGitHub();" class="h-11 px-5 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice transition-colors">
+                COMMIT &amp; PUSH CHANGES
+              </button>
+              <button onclick="downloadDataJson()" class="h-11 px-5 glass-card text-navy-ice text-[11px] uppercase tracking-[0.18em] hover:text-white transition-colors">
+                DOWNLOAD data.json
+              </button>
+              <button onclick="downloadBakedHtml()" class="h-11 px-5 glass-card text-white text-[11px] uppercase tracking-[0.18em] hover:bg-white hover:text-navy-abyss transition-colors">
+                DOWNLOAD BAKED HTML
+              </button>
+            </div>
+          </div>
+
+          <!-- Setup Guide & Current SHA Info -->
+          <div class="lg:col-span-5 glass-panel p-6 sm:p-8 space-y-6">
+            <div class="border-b border-white/15 pb-4">
+              <span class="text-[10px] uppercase tracking-[0.22em] text-navy-steel">QUICK SETUP</span>
+              <h3 class="font-serif text-2xl text-white mt-1">Using GitHub as Your Database</h3>
+            </div>
+            <ol class="space-y-3 text-xs text-navy-ice leading-relaxed list-decimal list-inside">
+              <li>Create a public GitHub repository (e.g. <code class="text-white">nala-incense-data</code>).</li>
+              <li>Click <strong class="text-white">DOWNLOAD data.json</strong> and upload it to the root of your repo on branch <code class="text-white">main</code>.</li>
+              <li>Create a fine-grained Personal Access Token with <strong class="text-white">Contents: Read and Write</strong> for that repository.</li>
+              <li>Enter your repo details and token on the left, then click <strong class="text-white">TEST CONNECTION &amp; PULL</strong>.</li>
+              <li>After editing Announcements, Products, Slides, or Settings, click <strong class="text-white">COMMIT &amp; PUSH CHANGES</strong> to publish live.</li>
+            </ol>
+            <div class="pt-4 border-t border-white/15 space-y-1 text-[11px]">
+              <div class="flex justify-between">
+                <span class="text-navy-steel uppercase tracking-[0.16em]">Active File SHA:</span>
+                <span id="gh-sha-display" class="text-white font-mono text-[10px]">719d95de57...</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-navy-steel uppercase tracking-[0.16em]">Last Sync:</span>
+                <span id="gh-last-sync-display" class="text-white">6:30:16 PM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Announcements -->
+      <div id="admin-tab-announcements" class="admin-panel space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-panel p-6 space-y-4">
+            <h2 class="font-serif text-2xl text-white border-b border-white/15 pb-3">Add / Edit Announcement</h2>
+            <input type="hidden" id="ann-id">
+            <input id="ann-title" type="text" placeholder="Title (e.g. Holiday Pop-Up at Bole)" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            <div class="grid grid-cols-2 gap-3">
+              <select id="ann-category" class="h-10 px-3 bg-navy-abyss border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+                <option value="EVENT">EVENT</option>
+                <option value="NEW PRODUCT">NEW PRODUCT</option>
+                <option value="PROMO">PROMO</option>
+                <option value="UPDATE">UPDATE</option>
+              </select>
+              <input id="ann-date" type="date" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+            </div>
+            <textarea id="ann-message" rows="3" placeholder="Announcement message..." class="w-full p-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white"></textarea>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="ann-cta-label" type="text" placeholder="CTA Label (optional)" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <input id="ann-cta-link" type="text" placeholder="CTA Link (#collection)" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            </div>
+            <div class="flex flex-wrap gap-5 pt-1 text-xs text-navy-ice">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="ann-banner" type="checkbox" class="accent-white w-4 h-4">
+                <span>Show in Top Banner</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input id="ann-published" type="checkbox" checked="" class="accent-white w-4 h-4">
+                <span>Published</span>
+              </label>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveAnnouncement()" class="flex-1 h-10 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">SAVE ANNOUNCEMENT</button>
+              <button onclick="resetAnnouncementForm()" class="h-10 px-4 glass-card text-white text-[11px] uppercase tracking-[0.18em]">CLEAR</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="font-serif text-2xl text-white">Existing Announcements</h2>
+            <div id="admin-announcements-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Products -->
+      <div id="admin-tab-products" class="admin-panel space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-panel p-6 space-y-4">
+            <h2 class="font-serif text-2xl text-white border-b border-white/15 pb-3">Add / Edit Product</h2>
+            <input type="hidden" id="prod-id" value="">
+            <div class="grid grid-cols-2 gap-3">
+              <input id="prod-name" type="text" placeholder="Product Name" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <input id="prod-arabic" type="text" placeholder="Arabic Name (e.g. نالا)" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <select id="prod-category" class="h-10 px-3 bg-navy-abyss border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+                <option value="bakhoor">Bakhoor &amp; Ma'amoul</option>
+                <option value="mastic">Scented Mastic</option>
+                <option value="burners">Burners</option>
+                <option value="mists">Eau de Mist</option>
+              </select>
+              <input id="prod-price" type="number" placeholder="Base Price (ETB)" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            </div>
+            <input id="prod-sizes" type="text" placeholder="Sizes (comma separated, e.g. 250g Jar, 500g Jar)" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            <input id="prod-notes" type="text" placeholder="Notes (comma separated, e.g. Aged Oud, Rose)" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            <div class="space-y-2">
+              <input id="prod-image" type="text" placeholder="Google Drive URL or direct HTTPS image URL" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <div class="flex items-center gap-2">
+                <input id="prod-image-file" type="file" accept="image/*" onchange="handleDeviceImageUpload(this, 'prod-image', 'prod-upload-status', 'products')" class="block w-full text-[11px] text-navy-ice file:mr-3 file:h-9 file:px-3 file:border file:border-white/20 file:bg-navy-abyss file:text-white file:text-[10px] file:uppercase file:tracking-[0.16em] cursor-pointer">
+              </div>
+              <p id="prod-upload-status" class="text-[10px] uppercase tracking-[0.14em] text-navy-steel">Pick a photo from your device to upload to GitHub.</p>
+            </div>
+            <textarea id="prod-desc" rows="3" placeholder="Description..." class="w-full p-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white"></textarea>
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveProduct()" class="flex-1 h-10 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">SAVE PRODUCT</button>
+              <button onclick="resetProductForm()" class="h-10 px-4 glass-card text-white text-[11px] uppercase tracking-[0.18em]">CLEAR</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="font-serif text-2xl text-white">Catalog Products</h2>
+            <div id="admin-products-list" class="space-y-3">
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">bakhoor</span>
+            <h4 class="font-serif text-xl text-white truncate">Ma'amoul Dossari <span class="font-arabic text-base text-navy-ice">معمول دوسري</span></h4>
+            <p class="text-xs text-navy-ice">1,450 ETB</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editProduct('maamoul-dossari')" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.16em]">EDIT</button>
+            <button onclick="deleteProduct('maamoul-dossari')" class="px-3 py-1.5 border border-white/20 text-[10px] uppercase tracking-[0.16em] text-navy-ice hover:text-white">DEL</button>
+          </div>
+        </div>
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">mastic</span>
+            <h4 class="font-serif text-xl text-white truncate">Scented Mastic Gems <span class="font-arabic text-base text-navy-ice">مستكة معطرة</span></h4>
+            <p class="text-xs text-navy-ice">950 ETB</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editProduct('scented-mastic-gems')" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.16em]">EDIT</button>
+            <button onclick="deleteProduct('scented-mastic-gems')" class="px-3 py-1.5 border border-white/20 text-[10px] uppercase tracking-[0.16em] text-navy-ice hover:text-white">DEL</button>
+          </div>
+        </div>
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">mists</span>
+            <h4 class="font-serif text-xl text-white truncate">IGNEUS Eau de Mist <span class="font-arabic text-base text-navy-ice">عطر إغنيوس</span></h4>
+            <p class="text-xs text-navy-ice">2,000 ETB</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editProduct('igneus-eau-de-mist')" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.16em]">EDIT</button>
+            <button onclick="deleteProduct('igneus-eau-de-mist')" class="px-3 py-1.5 border border-white/20 text-[10px] uppercase tracking-[0.16em] text-navy-ice hover:text-white">DEL</button>
+          </div>
+        </div>
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">burners</span>
+            <h4 class="font-serif text-xl text-white truncate">valea <span class="font-arabic text-base text-navy-ice"></span></h4>
+            <p class="text-xs text-navy-ice">3,400 ETB</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editProduct('nala-discovery-gift-box')" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.16em]">EDIT</button>
+            <button onclick="deleteProduct('nala-discovery-gift-box')" class="px-3 py-1.5 border border-white/20 text-[10px] uppercase tracking-[0.16em] text-navy-ice hover:text-white">DEL</button>
+          </div>
+        </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Hero Slideshow -->
+      <div id="admin-tab-slides" class="admin-panel space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 glass-panel p-6 space-y-4">
+            <h2 class="font-serif text-2xl text-white border-b border-white/15 pb-3">Add / Edit Hero Slide</h2>
+            <input type="hidden" id="slide-index-edit" value="2">
+            <input id="slide-tag" type="text" placeholder="Tag (e.g. SIGNATURE BAKHOOR)" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            <div class="grid grid-cols-2 gap-3">
+              <input id="slide-title" type="text" placeholder="Title" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <input id="slide-arabic" type="text" placeholder="Arabic Title" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="slide-price" type="text" placeholder="Price Label (e.g. 1,450 ETB)" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <input id="slide-product-id" type="text" placeholder="Linked Product ID" class="h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            </div>
+            <div class="space-y-2">
+              <input id="slide-image" type="text" placeholder="Google Drive URL or direct HTTPS image URL" class="w-full h-10 px-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+              <div class="flex items-center gap-2">
+                <input id="slide-image-file" type="file" accept="image/*" onchange="handleDeviceImageUpload(this, 'slide-image', 'slide-upload-status', 'slides')" class="block w-full text-[11px] text-navy-ice file:mr-3 file:h-9 file:px-3 file:border file:border-white/20 file:bg-navy-abyss file:text-white file:text-[10px] file:uppercase file:tracking-[0.16em] cursor-pointer">
+              </div>
+              <p id="slide-upload-status" class="text-[10px] uppercase tracking-[0.14em] text-navy-steel">Pick a photo from your device to upload to GitHub.</p>
+            </div>
+            <textarea id="slide-desc" rows="3" placeholder="Slide description..." class="w-full p-3 bg-navy-abyss/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white"></textarea>
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveSlide()" class="flex-1 h-10 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">SAVE SLIDE</button>
+              <button onclick="resetSlideForm()" class="h-10 px-4 glass-card text-white text-[11px] uppercase tracking-[0.18em]">CLEAR</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="font-serif text-2xl text-white">Active Hero Slides</h2>
+            <div id="admin-slides-list" class="space-y-3">
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">SLIDE 01 // SIGNATURE DARK BAKHOOR</span>
+            <h4 class="font-serif text-xl text-white truncate">Ma'amoul Dossari</h4>
+            <p class="text-xs text-navy-ice">From 1,450 ETB</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="moveSlide(0, -1)" class="px-2.5 py-1.5 glass-card text-[10px]">↑</button>
+            <button onclick="moveSlide(0, 1)" class="px-2.5 py-1.5 glass-card text-[10px]">↓</button>
+            <button onclick="editSlide(0)" class="px-3 py-1.5 glass-card text-[10px] uppercase">EDIT</button>
+            <button onclick="deleteSlide(0)" class="px-3 py-1.5 border border-white/20 text-[10px] text-navy-ice">DEL</button>
+          </div>
+        </div>
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">SLIDE 02 // SCENTED MASTIC</span>
+            <h4 class="font-serif text-xl text-white truncate">Scented Mastic Gems</h4>
+            <p class="text-xs text-navy-ice">From 950 ETB</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="moveSlide(1, -1)" class="px-2.5 py-1.5 glass-card text-[10px]">↑</button>
+            <button onclick="moveSlide(1, 1)" class="px-2.5 py-1.5 glass-card text-[10px]">↓</button>
+            <button onclick="editSlide(1)" class="px-3 py-1.5 glass-card text-[10px] uppercase">EDIT</button>
+            <button onclick="deleteSlide(1)" class="px-3 py-1.5 border border-white/20 text-[10px] text-navy-ice">DEL</button>
+          </div>
+        </div>
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">SLIDE 03 // EAU DE MIST</span>
+            <h4 class="font-serif text-xl text-white truncate">IGNEUS Eau de Mist</h4>
+            <p class="text-xs text-navy-ice">1,800 ETB</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="moveSlide(2, -1)" class="px-2.5 py-1.5 glass-card text-[10px]">↑</button>
+            <button onclick="moveSlide(2, 1)" class="px-2.5 py-1.5 glass-card text-[10px]">↓</button>
+            <button onclick="editSlide(2)" class="px-3 py-1.5 glass-card text-[10px] uppercase">EDIT</button>
+            <button onclick="deleteSlide(2)" class="px-3 py-1.5 border border-white/20 text-[10px] text-navy-ice">DEL</button>
+          </div>
+        </div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Store Settings -->
+      <div id="admin-tab-settings" class="admin-panel hidden">
+        <div class="max-w-2xl glass-panel p-6 sm:p-8 space-y-5">
+          <h2 class="font-serif text-3xl text-white border-b border-white/15 pb-3">Store Contact Settings</h2>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Phone Number (for calls &amp; display)</label>
+            <input id="set-phone" type="text" placeholder="+251 911 000 000" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">WhatsApp Number (digits with country code)</label>
+            <input id="set-whatsapp" type="text" placeholder="251911000000" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Instagram Handle (without @)</label>
+            <input id="set-instagram" type="text" placeholder="nala.incense" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-navy-ice">Store Location</label>
+            <input id="set-location" type="text" placeholder="Addis Ababa, Ethiopia" class="w-full h-11 px-3.5 bg-navy-abyss/80 border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+          </div>
+          <button onclick="saveSettings()" class="h-11 px-6 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice">
+            SAVE SETTINGS
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick-View Modal -->
+  <div id="quickview-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeQuickView()" class="fixed inset-0 bg-navy-abyss/80 backdrop-blur-md"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div id="quickview-content" class="pointer-events-auto glass-panel bg-navy-deep/95 max-w-3xl w-full max-h-[90vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Bag Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart(false)" class="fixed inset-0 bg-navy-abyss/80 backdrop-blur-md"></div>
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-navy-deep/95 backdrop-blur-2xl text-white border-l border-white/20 flex flex-col justify-between z-10">
+      <div class="px-6 h-20 border-b border-white/15 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.24em] text-navy-ice block">ADDIS ABABA DISPATCH</span>
+          <h3 class="font-serif text-2xl font-normal text-white">Order Bag</h3>
+        </div>
+        <button onclick="toggleCart(false)" class="w-10 h-10 glass-card text-white flex items-center justify-center text-xs uppercase tracking-widest">ESC</button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"><div class="glass-panel p-8 text-center text-xs text-navy-ice">Your order bag is empty.</div></div>
+
+      <div class="p-6 bg-navy-abyss/90 border-t border-white/15 space-y-4">
+        <div class="flex items-baseline justify-between border-b border-white/15 pb-3">
+          <span class="text-xs uppercase tracking-[0.2em] text-navy-ice">ESTIMATED SUBTOTAL</span>
+          <span id="cart-subtotal" class="font-serif text-2xl text-white font-medium">0 ETB</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="order-name" type="text" placeholder="Your Name" class="h-10 px-3 bg-navy-surface/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+            <input id="order-phone" type="tel" placeholder="Phone (+251...)" class="h-10 px-3 bg-navy-surface/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+          </div>
+          <select id="order-location" class="w-full h-10 px-3 bg-navy-surface border border-white/20 text-xs text-white focus:outline-none focus:border-white">
+            <option value="Bole">Area: Bole</option>
+            <option value="Kazanchis">Area: Kazanchis</option>
+            <option value="Old Airport">Area: Old Airport</option>
+            <option value="CMC">Area: CMC</option>
+            <option value="Sarbet">Area: Sarbet</option>
+            <option value="Pickup (Addis Ababa)">Pickup (Addis Ababa)</option>
+          </select>
+          <input id="order-note" type="text" placeholder="Optional note (e.g. gift wrap)" class="w-full h-10 px-3 bg-navy-surface/80 border border-white/20 text-xs text-white placeholder-navy-steel focus:outline-none focus:border-white">
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button onclick="orderViaWhatsApp()" class="w-full h-11 px-4 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice transition-colors">
+            ORDER VIA WHATSAPP
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="orderViaPhone()" class="h-10 glass-card text-white text-[10px] uppercase tracking-[0.16em] font-medium">
+              CALL / COPY PHONE
+            </button>
+            <button onclick="orderViaInstagram()" class="h-10 glass-card text-white text-[10px] uppercase tracking-[0.16em] font-medium">
+              INSTAGRAM DM
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DEFAULT BUILT-IN DATA (Fallback when GitHub repo isn't configured yet)
+    // =========================================================================
+    const DEFAULT_STORE_DATA = {
+  "settings": {
+    "phone": "+251911000000",
+    "whatsapp": "251911000000",
+    "instagram": "nala.incense",
+    "location": "Addis Ababa, Ethiopia"
+  },
+  "announcements": [],
+  "products": [
+    {
+      "id": "maamoul-dossari",
+      "code": "NALA // ITEM",
+      "name": "Ma'amoul Dossari",
+      "arabic": "معمول دوسري",
+      "category": "bakhoor",
+      "subtitle": "250g Glass Jar",
+      "notes": [
+        "Aged Oud",
+        "Sandalwood",
+        "Smoked Resin",
+        "Cardamom"
+      ],
+      "description": "Hand-rolled bakhoor spheres steeped in aged oud oils, powdered sandalwood, and aromatic resins in a dark navy glass jar.",
+      "burnGuide": "Warm gently using charcoal or an electric diffuser.",
+      "variants": [
+        {
+          "label": "250g Glass Jar",
+          "price": 1450
+        },
+        {
+          "label": "500g Glass Jar",
+          "price": 1850
+        }
+      ],
+      "visualType": "dossari-jar",
+      "imageUrl": "https://drive.google.com/thumbnail?id=19Z9zOoZgQClj4_5eDwqX6DwsW7uz54nX&sz=w1600"
+    },
+    {
+      "id": "scented-mastic-gems",
+      "code": "NALA // ITEM",
+      "name": "Scented Mastic Gems",
+      "arabic": "مستكة معطرة",
+      "category": "mastic",
+      "subtitle": "100g Acrylic Box",
+      "notes": [
+        "Chios Mastic",
+        "Damask Rose",
+        "White Musk",
+        "Iris"
+      ],
+      "description": "Botanical mastic resin infused with fine perfume oils and precision-cut into crisp geometric gems for clean, low-smoke warming.",
+      "burnGuide": "Warm gently using charcoal or an electric diffuser.",
+      "variants": [
+        {
+          "label": "100g Acrylic Box",
+          "price": 950
+        },
+        {
+          "label": "200g Glass Box",
+          "price": 1350
+        }
+      ],
+      "visualType": "dossari-jar",
+      "imageUrl": "https://drive.google.com/thumbnail?id=10yQ4rRGorgJBiYdhI3bH_fm4AWYMY8pV&sz=w1600"
+    },
+    {
+      "id": "igneus-eau-de-mist",
+      "code": "NALA // ITEM",
+      "name": "IGNEUS Eau de Mist",
+      "arabic": "عطر إغنيوس",
+      "category": "mists",
+      "subtitle": "100ml Atomizer",
+      "notes": [],
+      "description": "A dry, nocturnal fragrance mist housed in a smoked navy black glass atomizer.",
+      "burnGuide": "Warm gently using charcoal or an electric diffuser.",
+      "variants": [
+        {
+          "label": "100ml Atomizer",
+          "price": 2000
+        }
+      ],
+      "visualType": "dossari-jar",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1VZcjtPhGPXGhGDy7kjRXWPpebMG0yGa0&sz=w1600"
+    },
+    {
+      "id": "nala-discovery-gift-box",
+      "code": "NALA // ITEM",
+      "name": "valea",
+      "arabic": "",
+      "category": "burners",
+      "subtitle": "3-Piece Curated Set",
+      "notes": [],
+      "description": "",
+      "burnGuide": "Warm gently using charcoal or an electric diffuser.",
+      "variants": [
+        {
+          "label": "3-Piece Curated Set",
+          "price": 3400
+        }
+      ],
+      "visualType": "dossari-jar",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1l1Bc-ncV0mPrFAydhPUF2pQUBStuRopD&sz=w1600"
+    }
+  ],
+  "heroSlides": [
+    {
+      "tag": "SIGNATURE DARK BAKHOOR",
+      "title": "Ma'amoul Dossari",
+      "arabic": "معمول دوسري",
+      "priceLabel": "From 1,450 ETB",
+      "productId": "maamoul-dossari",
+      "imageUrl": "https://drive.google.com/thumbnail?id=19Z9zOoZgQClj4_5eDwqX6DwsW7uz54nX&sz=w1600",
+      "description": "Hand-rolled bakhoor spheres steeped in aged oud oils, powdered sandalwood, and smoked resins—now available in NALA’s larger signature dark navy glass jar.",
+      "visualType": "dossari-jar"
+    },
+    {
+      "tag": "SCENTED MASTIC",
+      "title": "Scented Mastic Gems",
+      "arabic": "مستكة معطرة",
+      "priceLabel": "From 950 ETB",
+      "productId": "scented-mastic-gems",
+      "imageUrl": "https://drive.google.com/thumbnail?id=10yQ4rRGorgJBiYdhI3bH_fm4AWYMY8pV&sz=w1600",
+      "description": "Botanical mastic resin infused with fine perfume oils and molded into crisp geometric pieces for clean, low-smoke electric or charcoal warming.",
+      "visualType": "dossari-jar"
+    },
+    {
+      "tag": "EAU DE MIST",
+      "title": "IGNEUS Eau de Mist",
+      "arabic": "إيجنيوس",
+      "priceLabel": "1,800 ETB",
+      "productId": "igneus-eau-de-mist",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1VZcjtPhGPXGhGDy7kjRXWPpebMG0yGa0&sz=w1600",
+      "description": "A nocturnal, smoky oud and bergamot room and linen mist housed in a smoked navy-black glass atomizer.",
+      "visualType": "dossari-jar"
+    }
+  ]
+};
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let storeData = JSON.parse(JSON.stringify(DEFAULT_STORE_DATA));
+    let autoSyncTimer = null;
+    let pushQueue = Promise.resolve();
+    let isPushing = false;
+    let pendingPushNeeded = false;
+    let ghConfig = {
+      owner: '',
+      repo: '',
+      branch: 'main',
+      path: 'data.json',
+      token: '',
+      autoSync: true,
+      bakeHtml: true,
+      htmlPath: 'index.html',
+      htmlSha: null,
+      sha: null,
+      lastSynced: null
+    };
+
+    // Convert Google Drive share links into direct embeddable image URLs
+    function normalizeImageUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return '';
+      // Match https://drive.google.com/file/d/<ID>/...
+      const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch && fileMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1600`;
+      }
+      // Match https://drive.google.com/open?id=<ID> or /uc?id=<ID> or /thumbnail?id=<ID>
+      const idMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
+      }
+      return url;
+    }
+    let isDirty = false;
+    let isConnected = false;
+    let activeFilter = 'all';
+    let selectedVariantIdx = {};
+    let cart = [];
+    let currentSlideIdx = 0;
+    let slideTimer = null;
+    let isSlideshowPaused = false;
+    const SLIDE_DURATION = 5000;
+
+    // UTF-8 safe Base64 helpers (supports Arabic text cleanly)
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const clean = b64.replace(/\s+/g, '');
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    // Load GitHub config metadata (non-sensitive fields from URL/session; token strictly in sessionStorage)
+    function loadGitHubConfigFromSession() {
+      ghConfig.owner = sessionStorage.getItem('nala_gh_owner') || '';
+      ghConfig.repo = sessionStorage.getItem('nala_gh_repo') || '';
+      ghConfig.branch = sessionStorage.getItem('nala_gh_branch') || 'main';
+      ghConfig.path = sessionStorage.getItem('nala_gh_path') || 'data.json';
+      ghConfig.token = sessionStorage.getItem('nala_gh_token') || '';
+      const savedAuto = sessionStorage.getItem('nala_gh_auto_sync');
+      ghConfig.autoSync = savedAuto === null ? true : savedAuto === '1';
+      const savedBake = sessionStorage.getItem('nala_gh_bake_html');
+      ghConfig.bakeHtml = savedBake === null ? true : savedBake === '1';
+      ghConfig.htmlPath = sessionStorage.getItem('nala_gh_html_path') || 'index.html';
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('gh-owner', ghConfig.owner);
+      setVal('gh-repo', ghConfig.repo);
+      setVal('gh-branch', ghConfig.branch);
+      setVal('gh-path', ghConfig.path);
+      setVal('gh-html-path', ghConfig.htmlPath);
+      setVal('gh-token', ghConfig.token);
+      const autoEl = document.getElementById('gh-auto-sync');
+      if (autoEl) autoEl.checked = ghConfig.autoSync;
+      const bakeEl = document.getElementById('gh-bake-html');
+      if (bakeEl) bakeEl.checked = ghConfig.bakeHtml;
+    }
+
+    function saveGitHubConfig() {
+      ghConfig.owner = document.getElementById('gh-owner').value.trim();
+      ghConfig.repo = document.getElementById('gh-repo').value.trim();
+      ghConfig.branch = document.getElementById('gh-branch').value.trim() || 'main';
+      ghConfig.path = document.getElementById('gh-path').value.trim() || 'data.json';
+      ghConfig.token = document.getElementById('gh-token').value.trim();
+      const autoEl = document.getElementById('gh-auto-sync');
+      ghConfig.autoSync = autoEl ? !!autoEl.checked : true;
+      const bakeEl = document.getElementById('gh-bake-html');
+      ghConfig.bakeHtml = bakeEl ? !!bakeEl.checked : true;
+      const htmlPathEl = document.getElementById('gh-html-path');
+      ghConfig.htmlPath = (htmlPathEl && htmlPathEl.value.trim()) || 'index.html';
+
+      sessionStorage.setItem('nala_gh_owner', ghConfig.owner);
+      sessionStorage.setItem('nala_gh_repo', ghConfig.repo);
+      sessionStorage.setItem('nala_gh_branch', ghConfig.branch);
+      sessionStorage.setItem('nala_gh_path', ghConfig.path);
+      sessionStorage.setItem('nala_gh_html_path', ghConfig.htmlPath);
+      sessionStorage.setItem('nala_gh_token', ghConfig.token);
+      sessionStorage.setItem('nala_gh_auto_sync', ghConfig.autoSync ? '1' : '0');
+      sessionStorage.setItem('nala_gh_bake_html', ghConfig.bakeHtml ? '1' : '0');
+    }
+
+    function markDirty() {
+      isDirty = true;
+      updateSyncUI();
+      renderAllStoreViews();
+      scheduleAutoSync();
+    }
+
+    function scheduleAutoSync() {
+      if (!ghConfig.autoSync || !ghConfig.owner || !ghConfig.repo || !ghConfig.token) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        pushToGitHub({ silent: true });
+      }, 900);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve({
+            dataUrl: result,
+            base64: commaIdx >= 0 ? result.slice(commaIdx + 1) : result
+          });
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadImageToGitHub(file, folder) {
+      saveGitHubConfig();
+      const safeName = (file.name || 'upload.jpg')
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      const repoPath = `assets/uploads/${folder}/${Date.now()}-${safeName}`;
+      const { dataUrl, base64 } = await fileToBase64(file);
+
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        return { url: dataUrl, uploadedToGitHub: false, repoPath };
+      }
+
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${repoPath}`;
+      const res = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${ghConfig.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Upload NALA ${folder} image: ${safeName}`,
+          content: base64,
+          branch: ghConfig.branch
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(ghConfig.branch)}/${repoPath}`;
+      return { url: rawUrl, uploadedToGitHub: true, repoPath };
+    }
+
+    async function handleDeviceImageUpload(inputEl, targetInputId, statusId, folder) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById(statusId);
+      const targetEl = document.getElementById(targetInputId);
+      try {
+        if (statusEl) statusEl.textContent = 'UPLOADING IMAGE TO GITHUB...';
+        showToast('UPLOADING IMAGE TO GITHUB...');
+        const result = await uploadImageToGitHub(file, folder);
+        if (targetEl) targetEl.value = result.url;
+        if (result.uploadedToGitHub) {
+          if (statusEl) statusEl.textContent = `STORED ON GITHUB: ${result.repoPath}`;
+          showToast('IMAGE UPLOADED TO GITHUB');
+        } else {
+          if (statusEl) statusEl.textContent = 'PREVIEW SAVED LOCALLY — CONNECT GITHUB TO STORE FILE';
+          showToast('GITHUB NOT CONNECTED — USING LOCAL PREVIEW');
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `UPLOAD FAILED: ${err.message}`;
+        showToast(`IMAGE UPLOAD FAILED: ${err.message}`);
+      }
+    }
+
+    function updateSyncUI() {
+      const dot = document.getElementById('admin-sync-dot');
+      const status = document.getElementById('admin-sync-status');
+      const dirtyBanner = document.getElementById('admin-dirty-banner');
+      const shaEl = document.getElementById('gh-sha-display');
+      const lastEl = document.getElementById('gh-last-sync-display');
+      const storeBadge = document.getElementById('store-source-badge');
+
+      if (isConnected) {
+        dot.className = 'w-2 h-2 bg-white inline-block';
+        status.textContent = isDirty ? 'UNSAVED CHANGES' : 'CONNECTED';
+        storeBadge.textContent = 'LIVE GITHUB DATA';
+      } else {
+        dot.className = 'w-2 h-2 bg-navy-steel inline-block';
+        status.textContent = 'NOT CONNECTED';
+        storeBadge.textContent = 'DEFAULT CATALOG';
+      }
+
+      if (isDirty) {
+        dirtyBanner.classList.remove('hidden');
+      } else {
+        dirtyBanner.classList.add('hidden');
+      }
+
+      if (shaEl) shaEl.textContent = ghConfig.sha ? ghConfig.sha.slice(0, 10) + '...' : 'None';
+      if (lastEl) lastEl.textContent = ghConfig.lastSynced || 'Never';
+    }
+
+    // Public Storefront Fetch (Raw GitHub URL) — never clobber local deletes/edits while dirty or pushing
+    async function fetchPublicRawData() {
+      if (!ghConfig.owner || !ghConfig.repo) return;
+      if (isDirty || isPushing || pendingPushNeeded) return;
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(ghConfig.branch)}/${ghConfig.path}?t=${Date.now()}`;
+      try {
+        const res = await fetch(rawUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = await res.json();
+        if (isDirty || isPushing || pendingPushNeeded) return;
+        if (parsed && parsed.products && parsed.settings) {
+          storeData = parsed;
+          isConnected = true;
+          ghConfig.lastSynced = new Date().toLocaleTimeString();
+          updateSyncUI();
+          renderAllStoreViews();
+        }
+      } catch (e) {
+        // Silent fallback to DEFAULT_STORE_DATA when offline or unconfigured
+      }
+    }
+
+    // Admin API Pull (GET /repos/{owner}/{repo}/contents/{path})
+    async function pullFromGitHub() {
+      if (!ghConfig.owner || !ghConfig.repo) {
+        showToast('ENTER REPOSITORY OWNER & NAME FIRST');
+        return;
+      }
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?ref=${encodeURIComponent(ghConfig.branch)}`;
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (ghConfig.token) headers['Authorization'] = `Bearer ${ghConfig.token}`;
+
+      try {
+        showToast('PULLING data.json FROM GITHUB...');
+        const res = await fetch(apiUrl, { headers });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        const file = await res.json();
+        const jsonText = base64ToUtf8(file.content);
+        const parsed = JSON.parse(jsonText);
+
+        storeData = parsed;
+        ghConfig.sha = file.sha;
+        ghConfig.lastSynced = new Date().toLocaleTimeString();
+        isConnected = true;
+        isDirty = false;
+
+        initSelectedVariants();
+        updateSyncUI();
+        renderAllStoreViews();
+        renderAllAdminViews();
+        showToast('PULLED LIVE data.json FROM GITHUB');
+      } catch (err) {
+        isConnected = false;
+        updateSyncUI();
+        showToast(`PULL FAILED: ${err.message}`);
+      }
+    }
+
+    async function refreshRemoteSha() {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?ref=${encodeURIComponent(ghConfig.branch)}`;
+      const res = await fetch(apiUrl, {
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${ghConfig.token}`
+        }
+      });
+      if (res.ok) {
+        const file = await res.json();
+        ghConfig.sha = file.sha || ghConfig.sha;
+      }
+    }
+
+    // Admin API Push (PUT /repos/{owner}/{repo}/contents/{path}) — serialized queue so deletes never race
+    async function pushToGitHub(opts = {}) {
+      const silent = !!opts.silent;
+      saveGitHubConfig();
+      if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        if (!silent) {
+          switchAdminTab('github');
+          showToast('SET REPO OWNER, NAME & TOKEN TO PUSH');
+        }
+        return;
+      }
+      pendingPushNeeded = true;
+      pushQueue = pushQueue.then(async () => {
+        if (!pendingPushNeeded) return;
+        pendingPushNeeded = false;
+        isPushing = true;
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
+        const snapshot = JSON.stringify(storeData, null, 2);
+
+        const sendPut = async () => {
+          const body = {
+            message: `Update NALA store data (${new Date().toISOString()})`,
+            content: utf8ToBase64(snapshot),
+            branch: ghConfig.branch
+          };
+          if (ghConfig.sha) body.sha = ghConfig.sha;
+          return fetch(apiUrl, {
+            method: 'PUT',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${ghConfig.token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+        };
+
+        try {
+          await refreshRemoteSha();
+          let res = await sendPut();
+          if (res.status === 409 || res.status === 422) {
+            await refreshRemoteSha();
+            res = await sendPut();
+          }
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          ghConfig.sha = data.content ? data.content.sha : ghConfig.sha;
+          ghConfig.lastSynced = new Date().toLocaleTimeString();
+          await pushBakedHtmlToGitHub(true);
+          isConnected = true;
+          if (!pendingPushNeeded) isDirty = false;
+          updateSyncUI();
+          if (!silent) showToast('PUSHED & COMMITTED TO GITHUB');
+        } catch (err) {
+          isDirty = true;
+          updateSyncUI();
+          if (!silent) showToast(`PUSH FAILED: ${err.message}`);
+        } finally {
+          isPushing = false;
+        }
+      });
+      return pushQueue;
+    }
+
+    // Export data.json to bootstrap a new GitHub repo
+    function downloadDataJson() {
+      const blob = new Blob([JSON.stringify(storeData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('DOWNLOADED data.json');
+    }
+
+    function buildBakedHtmlString() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const serialized = JSON.stringify(storeData, null, 2).replace(/<\/script>/gi, '<\\/script>');
+      const markerStart = 'const DEFAULT_STORE_DATA = ';
+      const markerEnd = '\n    // =========================================================================\n    // STATE MANAGEMENT';
+      const sIdx = docHtml.indexOf(markerStart);
+      const eIdx = docHtml.indexOf(markerEnd, sIdx);
+      if (sIdx === -1 || eIdx === -1) return docHtml;
+      return docHtml.slice(0, sIdx) + markerStart + serialized + ';' + docHtml.slice(eIdx);
+    }
+
+    function downloadBakedHtml() {
+      const baked = buildBakedHtmlString();
+      const blob = new Blob([baked], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('DOWNLOADED index.html WITH BAKED DATA');
+    }
+
+    async function pushBakedHtmlToGitHub(silent = false) {
+      if (!ghConfig.bakeHtml || !ghConfig.owner || !ghConfig.repo || !ghConfig.token) return;
+      const htmlPath = ghConfig.htmlPath || 'index.html';
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${htmlPath}`;
+
+      const getSha = async () => {
+        const res = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghConfig.branch)}`, {
+          headers: { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${ghConfig.token}` }
+        });
+        if (res.ok) {
+          const f = await res.json();
+          ghConfig.htmlSha = f.sha || ghConfig.htmlSha;
+        }
+      };
+
+      if (!ghConfig.htmlSha) await getSha();
+      const bakedStr = buildBakedHtmlString();
+      const sendHtmlPut = () => {
+        const body = {
+          message: `Bake NALA data into ${htmlPath} (${new Date().toISOString()})`,
+          content: utf8ToBase64(bakedStr),
+          branch: ghConfig.branch
+        };
+        if (ghConfig.htmlSha) body.sha = ghConfig.htmlSha;
+        return fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+      };
+
+      let res = await sendHtmlPut();
+      if (res.status === 409 || res.status === 422) {
+        await getSha();
+        res = await sendHtmlPut();
+      }
+      if (res.ok) {
+        const d = await res.json();
+        ghConfig.htmlSha = d.content ? d.content.sha : ghConfig.htmlSha;
+        if (!silent) showToast(`BAKED INTO ${htmlPath.toUpperCase()} ON GITHUB`);
+      }
+    }
+
+    // =========================================================================
+    // ROUTING (#store <-> #admin)
+    // =========================================================================
+    function switchView(view) {
+      window.location.hash = view === 'admin' ? '#admin' : '#store';
+      applyViewFromHash();
+    }
+
+    const ADMIN_UNLOCK_KEY = 'nala_admin_unlocked';
+    const ADMIN_PASSCODE = 'nala2026';
+    const FOOTER_TAP_WINDOW_MS = 3000;
+    const FOOTER_TAP_THRESHOLD = 5;
+    let footerTapTimestamps = [];
+
+    function isAdminUnlocked() {
+      return sessionStorage.getItem(ADMIN_UNLOCK_KEY) === '1';
+    }
+
+    function isAdminGateOpen() {
+      const modal = document.getElementById('admin-gate-modal');
+      return modal && !modal.classList.contains('hidden');
+    }
+
+    function openAdminGate() {
+      const modal = document.getElementById('admin-gate-modal');
+      const input = document.getElementById('admin-passcode-input');
+      const err = document.getElementById('admin-gate-error');
+      if (!modal) return;
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => input.focus());
+    }
+
+    function closeAdminGate() {
+      const modal = document.getElementById('admin-gate-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function submitAdminGate(event) {
+      event.preventDefault();
+      const input = document.getElementById('admin-passcode-input');
+      const err = document.getElementById('admin-gate-error');
+      if (input.value.trim() !== ADMIN_PASSCODE) {
+        err.classList.remove('hidden');
+        input.select();
+        return;
+      }
+      sessionStorage.setItem(ADMIN_UNLOCK_KEY, '1');
+      err.classList.add('hidden');
+      closeAdminGate();
+      if (window.location.hash !== '#admin') {
+        window.location.hash = '#admin';
+      } else {
+        applyViewFromHash();
+      }
+      showToast('ADMIN UNLOCKED');
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(ADMIN_UNLOCK_KEY);
+      closeAdminGate();
+      if (window.location.hash !== '#store') {
+        window.location.hash = '#store';
+      } else {
+        applyViewFromHash();
+      }
+      showToast('ADMIN LOCKED');
+    }
+
+    function applyViewFromHash() {
+      const wantsAdmin = window.location.hash === '#admin';
+      const unlocked = isAdminUnlocked();
+
+      if (wantsAdmin && !unlocked) {
+        try {
+          history.replaceState(null, '', '#store');
+        } catch (_) {}
+        document.getElementById('store-view').classList.remove('hidden');
+        document.getElementById('admin-view').classList.add('hidden');
+        renderAllStoreViews();
+        openAdminGate();
+        return;
+      }
+
+      const showAdmin = wantsAdmin && unlocked;
+      document.getElementById('store-view').classList.toggle('hidden', showAdmin);
+      document.getElementById('admin-view').classList.toggle('hidden', !showAdmin);
+      if (showAdmin) {
+        closeAdminGate();
+        renderAllAdminViews();
+      } else {
+        renderAllStoreViews();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    window.addEventListener('hashchange', applyViewFromHash);
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        const isFirst = btn.dataset.tab === 'github';
+        const border = isFirst ? '' : 'border-l border-white/15 ';
+        if (btn.dataset.tab === tab) {
+          btn.className = `admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-semibold ${border}bg-white text-navy-abyss transition-colors`;
+        } else {
+          btn.className = `admin-tab px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] font-medium ${border}text-white hover:bg-white/10 transition-colors`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // STOREFRONT RENDERING
+    // =========================================================================
+    function initSelectedVariants() {
+      storeData.products.forEach(p => {
+        if (selectedVariantIdx[p.id] === undefined) selectedVariantIdx[p.id] = 0;
+      });
+    }
+
+    function renderSettingsLinks() {
+      const s = storeData.settings;
+      const igHandle = (s.instagram || 'nala.incense').replace(/^@/, '');
+      const igUrl = 'https://www.instagram.com/' + igHandle;
+      document.getElementById('strip-ig-link').href = igUrl;
+      document.getElementById('strip-ig-link').textContent = '@' + igHandle.toUpperCase();
+      document.getElementById('footer-ig-link').href = igUrl;
+      document.getElementById('footer-ig-link').textContent = '@' + igHandle;
+      document.getElementById('footer-location-text').textContent = s.location || 'Addis Ababa, Ethiopia';
+      document.getElementById('store-provenance-text').textContent = `${(s.location || 'ADDIS ABABA, ETHIOPIA').toUpperCase()} — SMALL-BATCH APOTHECARY`;
+    }
+
+    function renderAnnouncementBanner() {
+      const bar = document.getElementById('top-announcement-bar');
+      const active = (storeData.announcements || []).find(a => a.published && a.showInBanner);
+      if (!active) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('banner-category').textContent = active.category || 'UPDATE';
+      document.getElementById('banner-message').textContent = active.message || active.title;
+      const cta = document.getElementById('banner-cta');
+      if (active.ctaLabel && active.ctaLink) {
+        cta.textContent = active.ctaLabel;
+        cta.href = active.ctaLink;
+        cta.classList.remove('hidden');
+      } else {
+        cta.classList.add('hidden');
+      }
+    }
+
+    function dismissAnnouncementBanner() {
+      document.getElementById('top-announcement-bar').classList.add('hidden');
+    }
+
+    function renderAnnouncementsGrid() {
+      const grid = document.getElementById('announcements-grid');
+      const list = (storeData.announcements || []).filter(a => a.published);
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full glass-panel p-8 text-center text-xs text-navy-steel uppercase tracking-[0.2em]">NO ACTIVE ANNOUNCEMENTS</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(a => `
+        <article class="glass-card p-6 sm:p-8 flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] border-b border-white/10 pb-3">
+              <span class="px-2 py-0.5 bg-white text-navy-abyss font-semibold">${a.category}</span>
+              <span class="text-navy-steel">${a.date || ''}</span>
+            </div>
+            <h3 class="font-serif text-2xl text-white">${a.title}</h3>
+            <p class="text-xs sm:text-sm text-navy-ice leading-relaxed font-light">${a.message}</p>
+          </div>
+          ${a.ctaLabel ? `<a href="${a.ctaLink || '#collection'}" class="text-[11px] uppercase tracking-[0.18em] text-white underline underline-offset-4 hover:text-navy-ice self-start">${a.ctaLabel}</a>` : ''}
+        </article>
+      `).join('');
+    }
+
+    function renderProductVisual(type, imageUrl) {
+      const resolvedUrl = normalizeImageUrl(imageUrl);
+      if (resolvedUrl) {
+        return `
+          <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 overflow-hidden relative">
+            <img src="${resolvedUrl}" alt="NALA Product" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none" class="w-full h-full items-center justify-center text-[10px] uppercase tracking-[0.2em] text-navy-steel">NALA | نالا</div>
+          </div>`;
+      }
+      switch (type) {
+        case 'dossari-jar':
+          return `
+            <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 flex flex-col items-center justify-center p-6 relative">
+              <div class="w-28 h-4 silver-steel"></div>
+              <div class="w-32 h-36 smoked-navy-glass border border-white/20 flex items-center justify-center p-3">
+                <div class="w-full border border-white/25 bg-navy-indigo/75 py-3 px-2 text-center">
+                  <span class="block font-serif text-base tracking-[0.22em] text-white">NALA</span>
+                  <span class="block text-[7px] uppercase tracking-[0.2em] text-navy-ice mt-0.5">MA'AMOUL DOSSARI</span>
+                </div>
+              </div>
+              <span class="absolute bottom-3 left-4 text-[9px] uppercase tracking-[0.22em] text-navy-steel">GLASS JAR</span>
+            </div>`;
+        case 'mastic-gems':
+          return `
+            <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 flex flex-col items-center justify-center p-6 relative">
+              <div class="w-32 h-32 bg-white/10 backdrop-blur-md border border-white/30 flex items-center justify-center mb-3">
+                <div class="w-20 border border-white/30 bg-navy-abyss/90 py-2 px-1 text-center">
+                  <span class="block font-serif text-xs tracking-[0.22em] text-white">NALA</span>
+                  <span class="block font-arabic text-xs text-navy-ice">مستكة</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 bg-navy-indigo border border-white/40 rotate-45 inline-block"></span>
+                <span class="w-3 h-3 bg-navy-ice inline-block"></span>
+                <span class="w-3 h-3 bg-navy-royal border border-white/40 rotate-45 inline-block"></span>
+                <span class="w-3 h-3 bg-white inline-block"></span>
+              </div>
+              <span class="absolute bottom-3 left-4 text-[9px] uppercase tracking-[0.22em] text-navy-steel">BOTANICAL MASTIC</span>
+            </div>`;
+        case 'igneus-bottle':
+          return `
+            <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 flex flex-col items-center justify-center p-6 relative">
+              <div class="w-8 h-7 bg-navy-abyss border border-white/30"></div>
+              <div class="w-6 h-2 silver-steel"></div>
+              <div class="w-20 h-32 smoked-navy-glass border border-white/30 flex items-center justify-center p-2">
+                <div class="w-full border border-white/25 bg-navy-indigo/75 py-3 text-center">
+                  <span class="block font-arabic text-base text-white">نالا</span>
+                  <span class="block text-[7px] uppercase tracking-[0.22em] text-navy-ice mt-1">IGNEUS</span>
+                </div>
+              </div>
+              <span class="absolute bottom-3 left-4 text-[9px] uppercase tracking-[0.22em] text-navy-steel">100ML ATOMIZER</span>
+            </div>`;
+        case 'ceramic-burner':
+          return `
+            <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 flex flex-col items-center justify-center p-6 relative">
+              <div class="w-28 h-12 bg-white border border-white flex items-center justify-center">
+                <div class="w-16 h-[1px] bg-navy-surface/50"></div>
+              </div>
+              <div class="w-20 h-2 silver-steel"></div>
+              <div class="w-24 h-20 bg-navy-royal border border-white/25 flex items-center justify-center">
+                <span class="text-[8px] uppercase tracking-[0.24em] text-white">NALA</span>
+              </div>
+              <span class="absolute bottom-3 left-4 text-[9px] uppercase tracking-[0.22em] text-navy-steel">CERAMIC MABKHARA</span>
+            </div>`;
+        default:
+          return `
+            <div class="w-full h-60 bg-navy-abyss/70 border-b border-white/15 flex flex-col items-center justify-center p-6 relative">
+              <div class="w-40 h-32 bg-navy-indigo/80 backdrop-blur-md border border-white/30 flex flex-col items-center justify-center p-4">
+                <span class="font-serif text-xl tracking-[0.24em] text-white">NALA</span>
+                <span class="font-arabic text-base text-navy-ice mt-1">نالا</span>
+                <div class="w-12 h-[1px] bg-white/35 my-2"></div>
+                <span class="text-[7px] uppercase tracking-[0.24em] text-white">APOTHECARY</span>
+              </div>
+            </div>`;
+      }
+    }
+
+    function renderHeroSlideshow() {
+      const viewport = document.getElementById('hero-carousel-viewport');
+      const indicators = document.getElementById('carousel-indicators');
+      const slides = storeData.heroSlides || [];
+      if (!slides.length) {
+        viewport.innerHTML = `<div class="col-span-full p-12 text-center text-xs uppercase tracking-[0.2em] text-navy-steel">NO HERO SLIDES CONFIGURED</div>`;
+        indicators.innerHTML = '';
+        return;
+      }
+      if (currentSlideIdx >= slides.length) currentSlideIdx = 0;
+      const slide = slides[currentSlideIdx];
+
+      viewport.innerHTML = `
+        <div class="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-white/15 bg-navy-abyss/60 flex flex-col justify-between p-8 sm:p-12">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-navy-ice">
+            <span>0${currentSlideIdx + 1} / 0${slides.length}</span>
+            <span>${(storeData.settings.location || 'ADDIS ABABA').toUpperCase()}</span>
+          </div>
+          <div class="my-6 flex items-center justify-center">
+            <div class="w-full max-w-sm border border-white/15 bg-navy-deep/50">
+              ${renderProductVisual(slide.visualType, slide.imageUrl)}
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-steel">
+            <span>NALA | نالا</span>
+            <span>SMALL-BATCH APOTHECARY</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-between space-y-8">
+          <div class="space-y-5">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 bg-navy-abyss/80 border border-white/20 text-[10px] uppercase tracking-[0.22em] text-navy-ice">${slide.tag || 'FEATURED'}</span>
+              <span class="text-white/25">|</span>
+              <span class="font-arabic text-xl text-white">${slide.arabic || ''}</span>
+            </div>
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.06]">${slide.title}</h1>
+            <p class="text-sm sm:text-base text-navy-ice leading-relaxed font-light max-w-lg">${slide.description || ''}</p>
+          </div>
+          <div class="space-y-6 pt-6 border-t border-white/15">
+            <div class="flex items-baseline justify-between">
+              <span class="text-[10px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+              <span class="font-serif text-2xl sm:text-3xl text-white">${slide.priceLabel || ''}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="addToCart('${slide.productId || (storeData.products[0] && storeData.products[0].id)}')" class="h-12 px-6 bg-white text-navy-abyss text-xs uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice transition-colors">ADD TO BAG</button>
+              <button onclick="openQuickView('${slide.productId || (storeData.products[0] && storeData.products[0].id)}')" class="h-12 px-6 glass-card text-white text-xs uppercase tracking-[0.2em] font-medium">VIEW SPECS</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      indicators.style.gridTemplateColumns = `repeat(${slides.length}, minmax(0, 1fr))`;
+      indicators.innerHTML = slides.map((s, idx) => {
+        const isActive = idx === currentSlideIdx;
+        return `
+          <button onclick="goToSlide(${idx})" class="text-left group focus:outline-none space-y-2">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] ${isActive ? 'text-white' : 'text-navy-steel group-hover:text-navy-ice'}">
+              <span>0${idx + 1}</span>
+              <span class="hidden sm:inline truncate ml-2">${s.title}</span>
+            </div>
+            <div class="w-full h-[2px] bg-white/15 overflow-hidden">
+              <div class="h-full bg-white ${isActive ? 'slide-progress-active' : 'w-0'} ${isActive && isSlideshowPaused ? 'slide-progress-paused' : ''}"></div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function startSlideTimer() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => {
+        if (!isSlideshowPaused && (storeData.heroSlides || []).length > 1) {
+          currentSlideIdx = (currentSlideIdx + 1) % storeData.heroSlides.length;
+          renderHeroSlideshow();
+        }
+      }, SLIDE_DURATION);
+    }
+    function goToSlide(idx) { currentSlideIdx = idx; renderHeroSlideshow(); startSlideTimer(); }
+    function nextSlide() {
+      const len = (storeData.heroSlides || []).length;
+      if (!len) return;
+      currentSlideIdx = (currentSlideIdx + 1) % len;
+      renderHeroSlideshow();
+      startSlideTimer();
+    }
+    function prevSlide() {
+      const len = (storeData.heroSlides || []).length;
+      if (!len) return;
+      currentSlideIdx = (currentSlideIdx - 1 + len) % len;
+      renderHeroSlideshow();
+      startSlideTimer();
+    }
+    function pauseSlideshow() {
+      isSlideshowPaused = true;
+      const bar = document.querySelector('.slide-progress-active');
+      if (bar) bar.classList.add('slide-progress-paused');
+    }
+    function resumeSlideshow() {
+      isSlideshowPaused = false;
+      const bar = document.querySelector('.slide-progress-active');
+      if (bar) bar.classList.remove('slide-progress-paused');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (window.location.hash === '#admin') return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    function initSlideshowSwipe() {
+      const el = document.getElementById('slideshow');
+      let startX = 0;
+      el.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
+      el.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - startX;
+        if (Math.abs(diff) > 50) diff < 0 ? nextSlide() : prevSlide();
+      }, { passive: true });
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('product-grid');
+      const items = activeFilter === 'all'
+        ? storeData.products
+        : storeData.products.filter(p => p.category === activeFilter);
+
+      grid.innerHTML = items.map(product => {
+        const vIdx = selectedVariantIdx[product.id] || 0;
+        const currentVariant = (product.variants && product.variants[vIdx]) || { label: 'Standard', price: 0 };
+        const multi = product.variants && product.variants.length > 1;
+        return `
+          <article class="glass-card flex flex-col justify-between">
+            <div>
+              <div class="px-6 py-3 border-b border-white/15 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-navy-ice">
+                <span>${product.code || 'NALA'}</span>
+                <span class="font-arabic text-sm text-white">${product.arabic || ''}</span>
+              </div>
+              <div onclick="openQuickView('${product.id}')" class="cursor-pointer overflow-hidden">
+                ${renderProductVisual(product.visualType, product.imageUrl)}
+              </div>
+              <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 onclick="openQuickView('${product.id}')" class="font-serif text-2xl text-white hover:text-navy-ice cursor-pointer">${product.name}</h3>
+                    <p class="text-xs text-navy-ice mt-0.5">${product.subtitle || ''}</p>
+                  </div>
+                  <button onclick="openQuickView('${product.id}')" class="text-[10px] uppercase tracking-[0.18em] text-white border border-white/25 px-2.5 py-1 hover:bg-white hover:text-navy-abyss shrink-0">NOTES</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(product.notes || []).map(n => `<span class="px-2 py-0.5 bg-navy-abyss/60 border border-white/15 text-[10px] uppercase tracking-[0.12em] text-navy-ice">${n}</span>`).join('')}
+                </div>
+                <div class="grid ${multi ? 'grid-cols-2' : 'grid-cols-1'} border border-white/20">
+                  ${(product.variants || []).map((v, idx) => `
+                    <button onclick="selectVariant('${product.id}', ${idx})" class="px-3 py-2 text-[11px] text-left ${idx > 0 ? 'border-l border-white/20' : ''} ${idx === vIdx ? 'bg-white text-navy-abyss font-semibold' : 'bg-navy-abyss/40 text-white hover:bg-white/10'}">
+                      <span class="block truncate">${v.label}</span>
+                    </button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="px-6 py-4 border-t border-white/15 bg-navy-abyss/50 flex items-center justify-between">
+              <div>
+                <span class="block text-[9px] uppercase tracking-[0.22em] text-navy-steel">PRICE (ETB)</span>
+                <span class="font-serif text-xl text-white font-medium">${Number(currentVariant.price).toLocaleString()} ETB</span>
+              </div>
+              <button onclick="addToCart('${product.id}')" class="h-10 px-5 bg-white text-navy-abyss text-[11px] uppercase tracking-[0.18em] font-semibold hover:bg-navy-ice">ADD TO BAG</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function filterProducts(cat) {
+      activeFilter = cat;
+      document.querySelectorAll('.filter-tab').forEach(btn => {
+        const isFirst = btn.dataset.cat === 'all';
+        const border = isFirst ? '' : 'border-l border-white/15 ';
+        btn.className = btn.dataset.cat === cat
+          ? `filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-semibold ${border}bg-white text-navy-abyss transition-colors`
+          : `filter-tab px-4 py-3 text-[11px] uppercase tracking-[0.18em] font-medium ${border}text-white hover:bg-white/10 transition-colors`;
+      });
+      renderCatalog();
+    }
+
+    function selectVariant(id, idx) { selectedVariantIdx[id] = idx; renderCatalog(); }
+
+    function openQuickView(productId) {
+      const product = storeData.products.find(p => p.id === productId);
+      if (!product) return;
+      const vIdx = selectedVariantIdx[product.id] || 0;
+      const v = product.variants[vIdx] || product.variants[0];
+      const content = document.getElementById('quickview-content');
+      content.innerHTML = `
+        <div class="flex items-center justify-between px-6 h-14 border-b border-white/15 bg-navy-abyss/80">
+          <span class="text-[11px] uppercase tracking-[0.22em] text-navy-ice">${product.code || 'NALA'} // NOTES</span>
+          <button onclick="closeQuickView()" class="text-xs uppercase tracking-[0.2em] text-white">CLOSE [X]</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-white/15 bg-navy-abyss/60">
+            ${renderProductVisual(product.visualType, product.imageUrl)}
+            <div class="p-5 text-xs text-navy-ice space-y-2">
+              <span class="block text-[10px] uppercase tracking-[0.2em] text-white font-semibold">RITUAL GUIDE</span>
+              <p class="leading-relaxed">${product.burnGuide || 'Warm gently using charcoal or an electric diffuser.'}</p>
+            </div>
+          </div>
+          <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-serif text-3xl text-white">${product.name}</h3>
+                <span class="font-arabic text-2xl text-navy-ice">${product.arabic || ''}</span>
+              </div>
+              <p class="text-sm text-navy-ice leading-relaxed font-light">${product.description || ''}</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${(product.notes || []).map(n => `<span class="px-2.5 py-1 bg-navy-abyss/70 border border-white/15 text-[10px] uppercase tracking-[0.14em] text-white">${n}</span>`).join('')}
+              </div>
+            </div>
+            <div class="pt-6 border-t border-white/15 flex items-center justify-between">
+              <span class="font-serif text-2xl text-white">${Number(v.price).toLocaleString()} ETB</span>
+              <button onclick="addToCart('${product.id}'); closeQuickView();" class="h-11 px-7 bg-white text-navy-abyss text-xs uppercase tracking-[0.2em] font-semibold hover:bg-navy-ice">ADD TO BAG</button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById('quickview-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeQuickView() {
+      document.getElementById('quickview-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // SHOPPING BAG & DYNAMIC ORDER LINKS (WhatsApp / Phone / Instagram)
+    // =========================================================================
+    function addToCart(productId) {
+      const product = storeData.products.find(p => p.id === productId);
+      if (!product) return;
+      const vIdx = selectedVariantIdx[productId] || 0;
+      const variant = product.variants[vIdx] || product.variants[0];
+      const key = `${product.id}__${vIdx}`;
+      const existing = cart.find(i => i.key === key);
+      if (existing) existing.qty += 1;
+      else cart.push({ key, name: product.name, variant: variant.label, price: Number(variant.price), qty: 1 });
+      updateCartUI();
+      showToast(`ADDED: ${product.name.toUpperCase()}`);
+    }
+
+    function updateQty(key, delta) {
+      const idx = cart.findIndex(i => i.key === key);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-subtotal').textContent = `${subtotal.toLocaleString()} ETB`;
+      const container = document.getElementById('cart-items-container');
+      if (!cart.length) {
+        container.innerHTML = `<div class="glass-panel p-8 text-center text-xs text-navy-ice">Your order bag is empty.</div>`;
+        return;
+      }
+      container.innerHTML = cart.map(item => `
+        <div class="glass-panel p-4 flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="font-serif text-lg text-white leading-tight">${item.name}</h4>
+            <p class="text-xs text-navy-ice">${item.variant}</p>
+            <p class="text-xs font-medium text-white">${(item.price * item.qty).toLocaleString()} ETB</p>
+          </div>
+          <div class="flex items-center border border-white/25 bg-navy-abyss/60">
+            <button onclick="updateQty('${item.key}', -1)" class="w-8 h-8 text-xs text-white hover:bg-white/10">-</button>
+            <span class="w-8 text-center text-xs text-white border-x border-white/25">${item.qty}</span>
+            <button onclick="updateQty('${item.key}', 1)" class="w-8 h-8 text-xs text-white hover:bg-white/10">+</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function buildOrderSummary() {
+      const name = document.getElementById('order-name').value.trim() || 'Guest';
+      const phone = document.getElementById('order-phone').value.trim() || 'Not provided';
+      const area = document.getElementById('order-location').value;
+      const note = document.getElementById('order-note').value.trim();
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      return [
+        'NALA | نالا — ORDER REQUEST',
+        ...cart.map(i => `${i.qty}x ${i.name} [${i.variant}] — ${(i.price * i.qty).toLocaleString()} ETB`),
+        `SUBTOTAL: ${subtotal.toLocaleString()} ETB`,
+        `CUSTOMER: ${name} (${phone})`,
+        `AREA: ${area}`,
+        note ? `NOTE: ${note}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function orderViaWhatsApp() {
+      if (!cart.length) return showToast('ADD AN ITEM TO YOUR BAG FIRST');
+      const num = (storeData.settings.whatsapp || '').replace(/\D/g, '');
+      const msg = encodeURIComponent(buildOrderSummary());
+      const host = ['https://', 'wa', '.', 'me/'].join('');
+      window.open(`${host}${num}?text=${msg}`, '_blank', 'noopener');
+    }
+
+    function orderViaPhone() {
+      const phone = storeData.settings.phone || '+251911000000';
+      copyTextToClipboard(phone);
+      showToast(`COPIED PHONE: ${phone}`);
+      window.location.href = `tel:${phone.replace(/\s+/g, '')}`;
+    }
+
+    function orderViaInstagram() {
+      if (!cart.length) return showToast('ADD AN ITEM TO YOUR BAG FIRST');
+      copyTextToClipboard(buildOrderSummary());
+      showToast('ORDER COPIED — PASTE IN INSTAGRAM DM');
+      const handle = (storeData.settings.instagram || 'nala.incense').replace(/^@/, '');
+      window.open(`https://www.instagram.com/${handle}`, '_blank', 'noopener');
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cart-drawer').classList.toggle('hidden', !open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+    // =========================================================================
+    // ADMIN CRUD HANDLERS
+    // =========================================================================
+    function renderAdminAnnouncements() {
+      const list = document.getElementById('admin-announcements-list');
+      list.innerHTML = (storeData.announcements || []).map(a => `
+        <div class="glass-panel p-4 flex items-start justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.16em]">
+              <span class="px-2 py-0.5 bg-white text-navy-abyss font-semibold">${a.category}</span>
+              <span class="text-navy-steel">${a.date || ''}</span>
+              ${a.showInBanner ? '<span class="px-2 py-0.5 border border-white/30 text-white">BANNER</span>' : ''}
+              ${!a.published ? '<span class="px-2 py-0.5 border border-navy-steel text-navy-steel">DRAFT</span>' : ''}
+            </div>
+            <h4 class="font-serif text-xl text-white">${a.title}</h4>
+            <p class="text-xs text-navy-ice">${a.message}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editAnnouncement('${a.id}')" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.16em]">EDIT</button>
+            <button onclick="deleteAnnouncement('${a.id}')" class="px-3 py-1.5 border border-white/20 text-[10px] uppercase tracking-[0.16em] text-navy-ice hover:text-white">DEL</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function saveAnnouncement() {
+      const id = document.getElementById('ann-id').value || 'ann-' + Date.now();
+      const item = {
+        id,
+        title: document.getElementById('ann-title').value.trim(),
+        category: document.getElementById('ann-category').value,
+        date: document.getElementById('ann-date').value,
+        message: document.getElementById('ann-message').value.trim(),
+        ctaLabel: document.getElementById('ann-cta-label').value.trim(),
+        ctaLink: document.getElementById('ann-cta-link').value.trim(),
+        showInBanner: document.getElementById('ann-banner').checked,
+        published: document.getElementById('ann-published').checked
+      };
+      if (!item.title || !item.message) return showToast('TITLE & MESSAGE ARE REQUIRED');
+      const idx = storeData.announcements.findIndex(a => a.id === id);
+      if (idx >= 0) storeData.announcements[idx] = item;
+      else storeData.announcements.unshift(item);
+      resetAnnouncementForm();
+      renderAdminAnnouncements();
+      markDirty();
+      showToast('ANNOUNCEMENT SAVED (PUSH TO PUBLISH)');
+    }
+
+    function editAnnouncement(id) {
+      const a = storeData.announcements.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('ann-id').value = a.id;
+      document.getElementById('ann-title').value = a.title;
+      document.getElementById('ann-category').value = a.category;
+      document.getElementById('ann-date').value = a.date || '';
+      document.getElementById('ann-message').value = a.message;
+      document.getElementById('ann-cta-label').value = a.ctaLabel || '';
+      document.getElementById('ann-cta-link').value = a.ctaLink || '';
+      document.getElementById('ann-banner').checked = !!a.showInBanner;
+      document.getElementById('ann-published').checked = !!a.published;
+    }
+
+    function deleteAnnouncement(id) {
+      storeData.announcements = storeData.announcements.filter(a => a.id !== id);
+      renderAdminAnnouncements();
+      markDirty();
+      showToast('ANNOUNCEMENT REMOVED');
+    }
+
+    function resetAnnouncementForm() {
+      ['ann-id', 'ann-title', 'ann-date', 'ann-message', 'ann-cta-label', 'ann-cta-link'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('ann-banner').checked = false;
+      document.getElementById('ann-published').checked = true;
+    }
+
+    function renderAdminProducts() {
+      const list = document.getElementById('admin-products-list');
+      list.innerHTML = (storeData.products || []).map(p => `
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">${p.category}</span>
+            <h4 class="font-serif text-xl text-white truncate">${p.name} <span class="font-arabic text-base text-navy-ice">${p.arabic || ''}</span></h4>
+            <p class="text-xs text-navy-ice">${p.variants && p.variants[0] ? Number(p.variants[0].price).toLocaleString() + ' ETB' : ''}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="editProduct('${p.id}')" class="px-3 py-1.5 glass-card text-[10px] uppercase tracking-[0.16em]">EDIT</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 border border-white/20 text-[10px] uppercase tracking-[0.16em] text-navy-ice hover:text-white">DEL</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('prod-name').value.trim();
+      const basePrice = Number(document.getElementById('prod-price').value) || 0;
+      if (!name || !basePrice) return showToast('NAME & PRICE ARE REQUIRED');
+      const id = document.getElementById('prod-id').value || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const sizesRaw = document.getElementById('prod-sizes').value.trim();
+      const variants = sizesRaw
+        ? sizesRaw.split(',').map((s, i) => ({ label: s.trim(), price: basePrice + (i * 400) }))
+        : [{ label: 'Standard', price: basePrice }];
+      const notesRaw = document.getElementById('prod-notes').value.trim();
+      const item = {
+        id,
+        code: 'NALA // ITEM',
+        name,
+        arabic: document.getElementById('prod-arabic').value.trim(),
+        category: document.getElementById('prod-category').value,
+        subtitle: variants[0].label,
+        notes: notesRaw ? notesRaw.split(',').map(n => n.trim()) : [],
+        description: document.getElementById('prod-desc').value.trim(),
+        burnGuide: 'Warm gently using charcoal or an electric diffuser.',
+        variants,
+        visualType: 'dossari-jar',
+        imageUrl: normalizeImageUrl(document.getElementById('prod-image').value)
+      };
+      const idx = storeData.products.findIndex(p => p.id === id);
+      if (idx >= 0) storeData.products[idx] = item;
+      else storeData.products.push(item);
+      resetProductForm();
+      initSelectedVariants();
+      renderAdminProducts();
+      markDirty();
+      showToast('PRODUCT SAVED (PUSH TO PUBLISH)');
+    }
+
+    function editProduct(id) {
+      const p = storeData.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-arabic').value = p.arabic || '';
+      document.getElementById('prod-category').value = p.category;
+      document.getElementById('prod-price').value = p.variants[0] ? p.variants[0].price : 0;
+      document.getElementById('prod-sizes').value = (p.variants || []).map(v => v.label).join(', ');
+      document.getElementById('prod-notes').value = (p.notes || []).join(', ');
+      document.getElementById('prod-image').value = p.imageUrl || '';
+      document.getElementById('prod-desc').value = p.description || '';
+    }
+
+    function deleteProduct(id) {
+      storeData.products = storeData.products.filter(p => p.id !== id);
+      renderAdminProducts();
+      markDirty();
+      showToast('PRODUCT REMOVED');
+    }
+
+    function resetProductForm() {
+      ['prod-id', 'prod-name', 'prod-arabic', 'prod-price', 'prod-sizes', 'prod-notes', 'prod-image', 'prod-desc'].forEach(i => document.getElementById(i).value = '');
+    }
+
+    function renderAdminSlides() {
+      const list = document.getElementById('admin-slides-list');
+      list.innerHTML = (storeData.heroSlides || []).map((s, idx) => `
+        <div class="glass-panel p-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-[0.18em] text-navy-steel">SLIDE 0${idx + 1} // ${s.tag || ''}</span>
+            <h4 class="font-serif text-xl text-white truncate">${s.title}</h4>
+            <p class="text-xs text-navy-ice">${s.priceLabel || ''}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="moveSlide(${idx}, -1)" class="px-2.5 py-1.5 glass-card text-[10px]">&uarr;</button>
+            <button onclick="moveSlide(${idx}, 1)" class="px-2.5 py-1.5 glass-card text-[10px]">&darr;</button>
+            <button onclick="editSlide(${idx})" class="px-3 py-1.5 glass-card text-[10px] uppercase">EDIT</button>
+            <button onclick="deleteSlide(${idx})" class="px-3 py-1.5 border border-white/20 text-[10px] text-navy-ice">DEL</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function saveSlide() {
+      const title = document.getElementById('slide-title').value.trim();
+      if (!title) return showToast('SLIDE TITLE IS REQUIRED');
+      const idxRaw = document.getElementById('slide-index-edit').value;
+      const item = {
+        tag: document.getElementById('slide-tag').value.trim() || 'FEATURED',
+        title,
+        arabic: document.getElementById('slide-arabic').value.trim(),
+        priceLabel: document.getElementById('slide-price').value.trim(),
+        productId: document.getElementById('slide-product-id').value.trim(),
+        imageUrl: normalizeImageUrl(document.getElementById('slide-image').value),
+        description: document.getElementById('slide-desc').value.trim(),
+        visualType: 'dossari-jar'
+      };
+      if (idxRaw !== '') storeData.heroSlides[Number(idxRaw)] = item;
+      else storeData.heroSlides.push(item);
+      resetSlideForm();
+      renderAdminSlides();
+      markDirty();
+      showToast('SLIDE SAVED (PUSH TO PUBLISH)');
+    }
+
+    function editSlide(idx) {
+      const s = storeData.heroSlides[idx];
+      if (!s) return;
+      document.getElementById('slide-index-edit').value = idx;
+      document.getElementById('slide-tag').value = s.tag || '';
+      document.getElementById('slide-title').value = s.title || '';
+      document.getElementById('slide-arabic').value = s.arabic || '';
+      document.getElementById('slide-price').value = s.priceLabel || '';
+      document.getElementById('slide-product-id').value = s.productId || '';
+      document.getElementById('slide-image').value = s.imageUrl || '';
+      document.getElementById('slide-desc').value = s.description || '';
+    }
+
+    function moveSlide(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= storeData.heroSlides.length) return;
+      const temp = storeData.heroSlides[idx];
+      storeData.heroSlides[idx] = storeData.heroSlides[target];
+      storeData.heroSlides[target] = temp;
+      renderAdminSlides();
+      markDirty();
+    }
+
+    function deleteSlide(idx) {
+      storeData.heroSlides.splice(idx, 1);
+      renderAdminSlides();
+      markDirty();
+      showToast('SLIDE REMOVED');
+    }
+
+    function resetSlideForm() {
+      ['slide-index-edit', 'slide-tag', 'slide-title', 'slide-arabic', 'slide-price', 'slide-product-id', 'slide-image', 'slide-desc'].forEach(i => document.getElementById(i).value = '');
+    }
+
+    function loadSettingsForm() {
+      const s = storeData.settings || {};
+      document.getElementById('set-phone').value = s.phone || '';
+      document.getElementById('set-whatsapp').value = s.whatsapp || '';
+      document.getElementById('set-instagram').value = s.instagram || '';
+      document.getElementById('set-location').value = s.location || '';
+    }
+
+    function saveSettings() {
+      storeData.settings = {
+        phone: document.getElementById('set-phone').value.trim(),
+        whatsapp: document.getElementById('set-whatsapp').value.trim(),
+        instagram: document.getElementById('set-instagram').value.trim(),
+        location: document.getElementById('set-location').value.trim()
+      };
+      markDirty();
+      showToast('SETTINGS SAVED (PUSH TO PUBLISH)');
+    }
+
+    function renderAllStoreViews() {
+      renderSettingsLinks();
+      renderAnnouncementBanner();
+      renderAnnouncementsGrid();
+      renderHeroSlideshow();
+      renderCatalog();
+      updateCartUI();
+    }
+
+    function renderAllAdminViews() {
+      renderAdminAnnouncements();
+      renderAdminProducts();
+      renderAdminSlides();
+      loadSettingsForm();
+      updateSyncUI();
+    }
+
+    function showToast(text, opts = {}) {
+      const force = !!opts.force;
+      const inAdmin = window.location.hash === '#admin' && isAdminUnlocked();
+      if (!inAdmin && !force) return;
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      while (container.children.length >= 2) {
+        container.removeChild(container.firstElementChild);
+      }
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto glass-panel bg-navy-deep/95 text-white px-4 py-3 text-[11px] uppercase tracking-[0.16em] flex items-center justify-between gap-3 cursor-pointer';
+      const msg = document.createElement('span');
+      msg.textContent = text;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-navy-ice hover:text-white shrink-0';
+      btn.textContent = 'X';
+      const removeToast = () => {
+        if (el._timer) clearTimeout(el._timer);
+        if (el.parentNode) el.parentNode.removeChild(el);
+      };
+      btn.onclick = (e) => { e.stopPropagation(); removeToast(); };
+      el.onclick = removeToast;
+      el.appendChild(msg);
+      el.appendChild(btn);
+      container.appendChild(el);
+      el._timer = setTimeout(removeToast, 2600);
+    }
+
+    // Esc key closes admin password gate
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isAdminGateOpen()) {
+        e.preventDefault();
+        closeAdminGate();
+      }
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      const footerLock = document.getElementById('footer-brand-lock');
+      if (footerLock) {
+        footerLock.addEventListener('click', () => {
+          const now = Date.now();
+          footerTapTimestamps = footerTapTimestamps.filter(t => now - t <= FOOTER_TAP_WINDOW_MS);
+          footerTapTimestamps.push(now);
+          if (footerTapTimestamps.length >= FOOTER_TAP_THRESHOLD) {
+            footerTapTimestamps = [];
+            openAdminGate();
+          }
+        });
+      }
+
+      initSelectedVariants();
+      loadGitHubConfigFromSession();
+      renderAllStoreViews();
+      startSlideTimer();
+      initSlideshowSwipe();
+      applyViewFromHash();
+      fetchPublicRawData();
+    });
+  </script>
+
+
+</body></html>
