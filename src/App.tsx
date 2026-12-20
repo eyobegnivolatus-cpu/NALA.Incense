@@ -84,9 +84,10 @@ export default function App() {
   const [announcements, setAnnouncements] = useState<NalaAnnouncement[]>(() =>
     readJsonStorage<NalaAnnouncement[]>(STORAGE_ANNOUNCEMENTS, []),
   );
-  const [settings, setSettings] = useState<NalaSettings>(() =>
-    readJsonStorage<NalaSettings>(STORAGE_SETTINGS, { ...NALA_SETTINGS }),
-  );
+  const [settings, setSettings] = useState<NalaSettings>(() => ({
+    ...NALA_SETTINGS,
+    ...readJsonStorage<Partial<NalaSettings>>(STORAGE_SETTINGS, {}),
+  }));
 
   // GitHub Sync state
   const [ghConfig, setGhConfig] = useState<GitHubConfig>(() => loadGitHubConfig());
