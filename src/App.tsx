@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ShoppingBag } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { AdminConsoleView } from './components/AdminConsoleView';
 import { AdminGateModal } from './components/AdminGateModal';
 import { BagDrawer, BagItem } from './components/BagDrawer';
@@ -12,7 +12,6 @@ import {
   NalaProduct,
   NalaSettings,
   ProductCategory,
-  RITUAL_METHODS,
   ScrollChapter,
 } from './data/nalaCatalog';
 import {
@@ -25,7 +24,6 @@ import {
   pullStoreDataFromGitHub,
   pushStoreDataToGitHub,
   saveGitHubConfig,
-  normalizeImageUrl,
   uploadImageToGitHub,
 } from './lib/githubSync';
 
@@ -89,7 +87,9 @@ export default function App() {
   const [settings, setSettings] = useState<NalaSettings>(() =>
     readJsonStorage<NalaSettings>(STORAGE_SETTINGS, { ...NALA_SETTINGS }),
   );
-  const [showcaseOverrides, setShowcaseOverrides] = useState<Record<string, ScrollShowcaseOverride>>({});
+  const [showcaseOverrides, setShowcaseOverrides] = useState<
+    Record<string, ScrollShowcaseOverride>
+  >({});
 
   // GitHub Sync state
   const [ghConfig, setGhConfig] = useState<GitHubConfig>(() => loadGitHubConfig());
@@ -123,7 +123,12 @@ export default function App() {
   const autoSyncTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    latestPayloadRef.current = { settings, announcements, products, scrollShowcaseOverrides: showcaseOverrides };
+    latestPayloadRef.current = {
+      settings,
+      announcements,
+      products,
+      scrollShowcaseOverrides: showcaseOverrides,
+    };
   }, [settings, announcements, products, showcaseOverrides]);
 
   useEffect(() => {
@@ -133,6 +138,17 @@ export default function App() {
   useEffect(() => {
     isDirtyRef.current = isDirty;
   }, [isDirty]);
+
+  useEffect(() => {
+    return () => {
+      if (autoSyncTimerRef.current !== null) {
+        window.clearTimeout(autoSyncTimerRef.current);
+      }
+      if (tapTimerRef.current !== null) {
+        window.clearTimeout(tapTimerRef.current);
+      }
+    };
+  }, []);
 
   // Persist local cache
   useEffect(() => {
@@ -217,6 +233,9 @@ export default function App() {
       setProducts(remote.products);
       setAnnouncements(remote.announcements);
       setSettings(remote.settings);
+      if (remote.scrollShowcaseOverrides) {
+        setShowcaseOverrides(remote.scrollShowcaseOverrides);
+      }
       setIsConnected(true);
     });
     return () => {
@@ -229,39 +248,36 @@ export default function App() {
     setGhConfig(next);
   }, []);
 
-  const handlePullGitHub = useCallback(
-    async (overrideConfig?: GitHubConfig) => {
-      const cfg = overrideConfig ?? ghConfigRef.current;
-      setIsPulling(true);
-      setSyncMessage('Pulling latest data.json from GitHub...');
-      try {
-        const { payload, sha } = await pullStoreDataFromGitHub(cfg);
-        setProducts(payload.products);
-        setAnnouncements(payload.announcements);
-        setSettings(payload.settings);
-        if (payload.scrollShowcaseOverrides && typeof payload.scrollShowcaseOverrides === 'object') {
-          setShowcaseOverrides(payload.scrollShowcaseOverrides);
-        }
-        const updated: GitHubConfig = {
-          ...cfg,
-          sha,
-          lastSynced: new Date().toLocaleString(),
-        };
-        saveGitHubConfig(updated);
-        setGhConfig(updated);
-        setIsConnected(true);
-        setIsDirty(false);
-        setSyncMessage(`Connected and pulled ${payload.products.length} products from GitHub.`);
-      } catch (err) {
-        setSyncMessage(
-          `Pull failed: ${err instanceof Error ? err.message : 'Unable to connect to GitHub.'}`,
-        );
-      } finally {
-        setIsPulling(false);
+  const handlePullGitHub = useCallback(async (overrideConfig?: GitHubConfig) => {
+    const cfg = overrideConfig ?? ghConfigRef.current;
+    setIsPulling(true);
+    setSyncMessage('Pulling latest data.json from GitHub...');
+    try {
+      const { payload, sha } = await pullStoreDataFromGitHub(cfg);
+      setProducts(payload.products);
+      setAnnouncements(payload.announcements);
+      setSettings(payload.settings);
+      if (payload.scrollShowcaseOverrides && typeof payload.scrollShowcaseOverrides === 'object') {
+        setShowcaseOverrides(payload.scrollShowcaseOverrides);
       }
-    },
-    [],
-  );
+      const updated: GitHubConfig = {
+        ...cfg,
+        sha,
+        lastSynced: new Date().toLocaleString(),
+      };
+      saveGitHubConfig(updated);
+      setGhConfig(updated);
+      setIsConnected(true);
+      setIsDirty(false);
+      setSyncMessage(`Connected and pulled ${payload.products.length} products from GitHub.`);
+    } catch (err) {
+      setSyncMessage(
+        `Pull failed: ${err instanceof Error ? err.message : 'Unable to connect to GitHub.'}`,
+      );
+    } finally {
+      setIsPulling(false);
+    }
+  }, []);
 
   const handlePushGitHub = useCallback(async (overrideConfig?: GitHubConfig) => {
     const cfg = overrideConfig ?? ghConfigRef.current;
@@ -410,6 +426,7 @@ export default function App() {
 
   const addProductToBag = (product: NalaProduct, variantIndex = 0) => {
     const variant = product.variants[variantIndex] || product.variants[0];
+    if (!variant) return;
     const key = `${product.id}::${variant.label}`;
     setBagItems((prev) => {
       const existing = prev.find((i) => i.key === key);
@@ -568,9 +585,12 @@ export default function App() {
         </div>
       )}
 
-      {/* SECTION 1: Interactive Dior-Grade 3D VALÈA Scroll Showcase Stage */}
+      {/* SECTION 1: Interactive 3D Scroll Showcase Stage */}
       <main>
-        <ScrollShowcaseHero onAddChapterToBag={handleAddChapterToBag} showcaseOverrides={showcaseOverrides} />
+        <ScrollShowcaseHero
+          onAddChapterToBag={handleAddChapterToBag}
+          showcaseOverrides={showcaseOverrides}
+        />
 
         {/* SECTION 2: Featured Apothecary Collection */}
         <section
@@ -638,63 +658,60 @@ export default function App() {
                         </div>
 
                         <div className="mt-2 flex items-baseline justify-between gap-3">
-                          <h3 className="font-display text-2xl font-medium leading-tight text-[#F5F0E6]">
+                          <h3 className="font-display text-2xl font-medium text-[#F5F0E6]">
                             {product.name}
                           </h3>
-                          <span className="font-arabic shrink-0 text-lg text-[#DFC58B]">
-                            {product.arabic}
-                          </span>
+                          {product.arabic && (
+                            <span className="font-arabic text-lg text-[#DFC58B]">
+                              {product.arabic}
+                            </span>
+                          )}
                         </div>
 
-                        <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                          {product.description}
-                        </p>
+                        {product.description && (
+                          <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                            {product.description}
+                          </p>
+                        )}
 
-                        <p className="mt-3 text-xs text-slate-400">
-                          {product.notes.join(' · ')}
-                        </p>
-                      </div>
-
-                      <div className="mt-6 space-y-3 border-t border-white/10 pt-4">
                         {product.variants.length > 1 && (
-                          <div className="flex border border-white/15">
-                            {product.variants.map((v, vIdx) => (
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {product.variants.map((variant, idx) => (
                               <button
-                                key={v.label}
+                                key={variant.label}
                                 type="button"
                                 onClick={() =>
                                   setVariantMap((prev) => ({
                                     ...prev,
-                                    [product.id]: vIdx,
+                                    [product.id]: idx,
                                   }))
                                 }
-                                className={`h-8 flex-1 text-[11px] font-medium transition-colors ${
-                                  vIdx > 0 ? 'border-l border-white/15' : ''
-                                } ${
-                                  selectedIdx === vIdx
-                                    ? 'bg-[#16264E] text-[#F5F0E6]'
-                                    : 'text-slate-400 hover:text-white'
+                                className={`border px-2.5 py-1 text-[11px] transition-colors ${
+                                  idx === selectedIdx
+                                    ? 'border-[#DFC58B] bg-[#DFC58B]/15 text-[#F5F0E6]'
+                                    : 'border-white/12 text-slate-400 hover:border-white/30 hover:text-slate-200'
                                 }`}
                               >
-                                {v.label}
+                                {variant.label}
                               </button>
                             ))}
                           </div>
                         )}
+                      </div>
 
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-base font-semibold text-[#F5F0E6] tabular-nums">
-                            {activeVariant.price.toLocaleString()} ETB
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => addProductToBag(product, selectedIdx)}
-                            className="flex h-9 items-center gap-2 whitespace-nowrap bg-[#F5F0E6] px-4 text-xs font-semibold tracking-[0.08em] text-[#050B18] transition-colors hover:bg-[#DFC58B]"
-                          >
-                            <ShoppingBag className="h-3.5 w-3.5" />
-                            <span>Add to Bag</span>
-                          </button>
-                        </div>
+                      <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                        <span className="font-mono text-sm text-[#F5F0E6] tabular-nums">
+                          {activeVariant
+                            ? `${activeVariant.price} ${settings.currency || 'ETB'}`
+                            : ''}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addProductToBag(product, selectedIdx)}
+                          className="bg-[#F5F0E6] px-4 py-2 text-xs font-semibold tracking-[0.08em] text-[#050B18] transition-colors hover:bg-[#DFC58B]"
+                        >
+                          Add to Bag
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -704,129 +721,56 @@ export default function App() {
           </div>
         </section>
 
-        {/* SECTION 3: Ritual & Craft */}
+        {/* SECTION 3: Ritual Guide */}
         <section
           id="ritual"
-          className="border-t border-white/12 bg-[#070E20] px-5 py-20 sm:px-8 sm:py-28"
+          className="relative border-t border-white/12 bg-[#060D1E] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mx-auto max-w-[1240px]">
-            <div className="flex flex-col justify-between gap-6 border-b border-white/12 pb-8 md:flex-row md:items-end">
-              <div>
-                <p className="text-xs tracking-[0.18em] text-[#DFC58B]">
-                  Ritual &amp; Craft
-                </p>
-                <h2 className="font-display mt-2 text-4xl font-medium text-[#F5F0E6] sm:text-5xl">
-                  Three Methods of Diffusion
-                </h2>
-              </div>
-              <p className="font-arabic text-2xl text-[#F5F0E6]">
-                {settings.tagline}
+            <div className="border-b border-white/12 pb-6">
+              <p className="text-xs tracking-[0.18em] text-[#DFC58B]">
+                Evening Preparation
               </p>
+              <h2 className="font-display mt-2 text-4xl font-medium text-[#F5F0E6]">
+                The Ritual
+              </h2>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-3">
-              {RITUAL_METHODS.map((step) => (
-                <div
-                  key={step.index}
-                  className="flex flex-col justify-between border border-white/12 bg-[#050B18] p-8"
-                >
-                  <div>
-                    <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs text-slate-400">
-                      <span className="font-mono text-[#DFC58B] tabular-nums">
-                        {step.index}
-                      </span>
-                      <span>{step.mode}</span>
-                    </div>
-                    <h3 className="font-display mt-5 text-3xl font-medium text-[#F5F0E6]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                      {step.description}
-                    </p>
-                  </div>
-                  <p className="mt-6 border-t border-white/10 pt-4 text-xs text-[#DFC58B]">
-                    Pairing: {step.pairing}
-                  </p>
-                </div>
-              ))}
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div className="border border-white/12 bg-[#071024] p-6">
+                <span className="font-mono text-xs text-[#DFC58B]">01</span>
+                <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
+                  Ember &amp; Charcoal
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Allow natural charcoal or electric incense burner to reach an even
+                  ash layer before placing bakhoor or mastic.
+                </p>
+              </div>
+              <div className="border border-white/12 bg-[#071024] p-6">
+                <span className="font-mono text-xs text-[#DFC58B]">02</span>
+                <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
+                  Silk &amp; Wardrobe
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Pass garments gently above the rising resin smoke to anchor warm
+                  oud, amber, and floral notes.
+                </p>
+              </div>
+              <div className="border border-white/12 bg-[#071024] p-6">
+                <span className="font-mono text-xs text-[#DFC58B]">03</span>
+                <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
+                  Direct Concierge
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Finalize custom orders or delivery requests directly via WhatsApp,
+                  Instagram, or phone from your bag.
+                </p>
+              </div>
             </div>
           </div>
         </section>
       </main>
-
-      {/* SECTION 4: Minimal Architectural Footer (tap NALA 5x to unlock Admin) */}
-      <footer className="border-t border-white/12 bg-[#040812] px-5 py-14 sm:px-8">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="grid grid-cols-1 gap-8 border-b border-white/12 pb-10 md:grid-cols-3">
-            <div className="space-y-2.5">
-              <div
-                onClick={handleBrandTap}
-                className="flex cursor-pointer select-none items-baseline gap-2.5"
-              >
-                <span className="font-display text-2xl tracking-[0.2em] text-[#F5F0E6]">
-                  {settings.brand}
-                </span>
-                <span className="text-white/25">|</span>
-                <span className="font-arabic text-xl text-[#DFC58B]">
-                  {settings.arabicBrand}
-                </span>
-              </div>
-              <p className="font-arabic text-base text-slate-300">
-                {settings.tagline}
-              </p>
-              <p className="text-xs text-slate-400">{settings.location}</p>
-            </div>
-
-            <div className="space-y-3">
-              <h4 className="text-xs font-medium tracking-[0.14em] text-[#DFC58B]">
-                Explore
-              </h4>
-              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-300">
-                <a href="#showcase" className="hover:text-white">
-                  Scroll Showcase
-                </a>
-                <a href="#collection" className="hover:text-white">
-                  Collection
-                </a>
-                <a href="#ritual" className="hover:text-white">
-                  Ritual
-                </a>
-              </div>
-            </div>
-
-            <div className="space-y-3 md:text-right">
-              <h4 className="text-xs font-medium tracking-[0.14em] text-[#DFC58B]">
-                Direct Channels
-              </h4>
-              <div className="flex gap-5 text-xs text-slate-200 md:justify-end">
-                <a
-                  href={`https://www.instagram.com/${settings.instagram}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#DFC58B]"
-                >
-                  <span>@{settings.instagram}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                <a
-                  href={`https://wa.me/${settings.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#DFC58B]"
-                >
-                  <span>WhatsApp</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center justify-between gap-3 pt-6 text-xs text-slate-500 sm:flex-row">
-            <span>© 2026 NALA | نالا — Mastic &amp; Incense.</span>
-            <span>{settings.location}</span>
-          </div>
-        </div>
-      </footer>
 
       <BagDrawer
         open={bagOpen}
@@ -834,7 +778,8 @@ export default function App() {
         settings={settings}
         onClose={() => setBagOpen(false)}
         onUpdateQty={handleUpdateQty}
-        onRemove={handleRemoveItem}
+        onRemoveItem={handleRemoveItem}
+        onClearBag={() => setBagItems([])}
       />
 
       <AdminGateModal
