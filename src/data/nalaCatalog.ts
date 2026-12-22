@@ -50,7 +50,6 @@ export interface NalaAnnouncement {
   imageUrl?: string;
   ctaLabel?: string;
   ctaLink?: string;
-  imageUrl?: string;
 }
 
 export interface ScrollChapter {
