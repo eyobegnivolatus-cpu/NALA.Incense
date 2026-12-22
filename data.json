@@ -109,28 +109,120 @@
         }
       ],
       "visualType": "mastic-gems"
+    }
+  ],
+  "showcaseChapters": [
+    {
+      "index": 1,
+      "id": "valea-essence",
+      "productId": "valea-eau-de-parfum",
+      "wordLeft": "VALÈA",
+      "wordRight": "ESSENCE",
+      "arabic": "نالا · فاليا",
+      "cardTitle": "VALÈA Eau de Parfum",
+      "cardSubtitle": "100ml Clear Crystal · Oak Cap",
+      "cardDescription": "Heavy-walled clear rectangular crystal crowned with turned natural oak wood and a matte deep-navy wrap band. Pale golden-champagne warmth designed to linger.",
+      "sizeLabel": "100 ml",
+      "priceLabel": "2,200 ETB",
+      "priceNumeric": 2200,
+      "bgCenter": "#1D294D",
+      "bgEdge": "#060A16",
+      "spotGlow": "rgba(232, 206, 148, 0.24)",
+      "accentColor": "#DFC58B",
+      "textColor": "#F5F0E6",
+      "imageUrl": "./assets/aistudio/1797604280206_5ec5bb15.jpg",
+      "videoStart": 0,
+      "videoEnd": 3,
+      "notes": [
+        "Champagne Amber",
+        "Warm Oak",
+        "White Musk",
+        "Bergamot"
+      ]
     },
     {
-      "id": "architectural-ceramic-mabkhara",
-      "code": "05",
-      "name": "Architectural Ceramic Mabkhara",
-      "arabic": "مبخرة سيراميك",
-      "category": "burners",
-      "subtitle": "Matte White & Navy Glaze Burner",
+      "index": 2,
+      "id": "oak-reveal",
+      "productId": "valea-eau-de-parfum",
+      "wordLeft": "OAK",
+      "wordRight": "CRAFT",
+      "arabic": "غطاء خشب البلوط",
+      "cardTitle": "Turned Oak & Chrome",
+      "cardSubtitle": "Precision Atomizer Reveal",
+      "cardDescription": "Lift the beveled natural oak cap to reveal the glossy black collar and brushed-chrome micro-spray head calibrated for an ultra-fine mist veil.",
+      "sizeLabel": "100 ml",
+      "priceLabel": "2,200 ETB",
+      "priceNumeric": 2200,
+      "bgCenter": "#4E2E68",
+      "bgEdge": "#150B22",
+      "spotGlow": "rgba(236, 212, 255, 0.24)",
+      "accentColor": "#EAD7FA",
+      "textColor": "#FAF6FF",
+      "imageUrl": "./assets/aistudio/1797604280206_5ec5bb15.jpg",
+      "videoStart": 3,
+      "videoEnd": 6,
       "notes": [
-        "Matte White Ceramic",
-        "Deep Navy Glaze",
-        "Steel Insert"
-      ],
-      "description": "Sculptural matte-white and deep-navy glazed ceramic burner engineered with sharp proportions and a removable brushed steel bowl.",
-      "burnGuide": "Suitable for charcoal discs with bakhoor or foil-lined indirect mastic warming.",
-      "variants": [
-        {
-          "label": "Ceramic Burner",
-          "price": 2100
-        }
-      ],
-      "visualType": "ceramic-burner"
+        "Natural Oak",
+        "Chrome Pump",
+        "Micro-Mist",
+        "Matte Band"
+      ]
+    },
+    {
+      "index": 3,
+      "id": "crystal-back",
+      "productId": "valea-eau-de-parfum",
+      "wordLeft": "CLEAR",
+      "wordRight": "GLASS",
+      "arabic": "زجاج كريستالي",
+      "cardTitle": "360° Flacon Study",
+      "cardSubtitle": "Thick Crystal Base & Dip Tube",
+      "cardDescription": "Rotate the bottle freely to inspect the solid optical glass punt, curved dip tube, and rear matte-navy VALÈA label band.",
+      "sizeLabel": "100 ml",
+      "priceLabel": "2,200 ETB",
+      "priceNumeric": 2200,
+      "bgCenter": "#6E522B",
+      "bgEdge": "#1E1409",
+      "spotGlow": "rgba(255, 224, 158, 0.30)",
+      "accentColor": "#F2D69A",
+      "textColor": "#FFF9ED",
+      "imageUrl": "./assets/aistudio/1797604280206_5ec5bb15.jpg",
+      "videoStart": 6,
+      "videoEnd": 9.5,
+      "notes": [
+        "Thick Crystal",
+        "Curved Tube",
+        "Golden Liquid",
+        "360° Spin"
+      ]
+    },
+    {
+      "index": 4,
+      "id": "gold-sillage",
+      "productId": "valea-eau-de-parfum",
+      "wordLeft": "GOLD",
+      "wordRight": "SILLAGE",
+      "arabic": "فوحان يدوم طويلاً",
+      "cardTitle": "Essence in Every Scent",
+      "cardSubtitle": "Layered with Bakhoor Smoke",
+      "cardDescription": "Mist lightly across pulse points, shawls, or linen drapes before passing above warm bakhoor embers to lock an unmistakable signature trail.",
+      "sizeLabel": "100 ml",
+      "priceLabel": "2,200 ETB",
+      "priceNumeric": 2200,
+      "bgCenter": "#E6E1D6",
+      "bgEdge": "#8D877D",
+      "spotGlow": "rgba(255, 255, 255, 0.52)",
+      "accentColor": "#0B1633",
+      "textColor": "#0B1324",
+      "imageUrl": "./assets/aistudio/1797604280206_5ec5bb15.jpg",
+      "isLightBackdrop": true,
+      "videoStart": 9.5,
+      "videoEnd": 12.833,
+      "notes": [
+        "Addis Ababa",
+        "Signature Trail",
+        "Gift Ready"
+      ]
     }
   ]
 }
