@@ -109,6 +109,28 @@
         }
       ],
       "visualType": "mastic-gems"
+    },
+    {
+      "id": "test-h60p",
+      "code": "05",
+      "name": "TEST",
+      "arabic": "TEST",
+      "category": "bakhoor",
+      "subtitle": "TEST",
+      "notes": [
+        "TEST TEST TEST"
+      ],
+      "description": "TEST TEST TEST",
+      "burnGuide": "Apply or warm gently as part of your evening ritual.",
+      "variants": [
+        {
+          "label": "100ml",
+          "price": 1800
+        }
+      ],
+      "visualType": "igneus-bottle",
+      "customImageUrl": "https://drive.google.com/thumbnail?id=1VZcjtPhGPXGhGDy7kjRXWPpebMG0yGa0&sz=w1600",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1VZcjtPhGPXGhGDy7kjRXWPpebMG0yGa0&sz=w1600"
     }
   ],
   "showcaseChapters": [
