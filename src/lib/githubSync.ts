@@ -122,29 +122,46 @@ export function saveGitHubConfig(cfg: GitHubConfig): void {
   }
 }
 
+function encodeRepoPath(rawPath: string): string {
+  return rawPath
+    .replace(/^\/+/, '')
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+}
+
 function buildContentsUrl(cfg: GitHubConfig, customPath?: string): string {
-  const path = (customPath || cfg.path || 'data.json').replace(/^\/+/, '');
-  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+  const path = encodeRepoPath(customPath || cfg.path || 'data.json');
+  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/contents/${path}`;
+}
+
+function parseStorePayload(parsed: Partial<GitHubStorePayload>): GitHubStorePayload | null {
+  if (!parsed || !Array.isArray(parsed.products) || !parsed.settings) {
+    return null;
+  }
+  return {
+    settings: parsed.settings,
+    announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+    products: parsed.products,
+    scrollShowcaseOverrides:
+      parsed.scrollShowcaseOverrides && typeof parsed.scrollShowcaseOverrides === 'object'
+        ? parsed.scrollShowcaseOverrides
+        : {},
+  };
 }
 
 export async function fetchPublicRawData(
   cfg: GitHubConfig,
 ): Promise<GitHubStorePayload | null> {
-  if (!cfg.owner || !cfg.repo) return null;
-  const path = (cfg.path || 'data.json').replace(/^\/+/, '');
-  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch || 'main')}/${path}?t=${Date.now()}`;
+  if (!cfg.owner.trim() || !cfg.repo.trim()) return null;
+  const path = encodeRepoPath(cfg.path || 'data.json');
+  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/${encodeURIComponent(cfg.branch.trim() || 'main')}/${path}?t=${Date.now()}`;
   try {
     const res = await fetch(rawUrl, { cache: 'no-store' });
     if (!res.ok) return null;
     const parsed = (await res.json()) as Partial<GitHubStorePayload>;
-    if (parsed && Array.isArray(parsed.products) && parsed.settings) {
-      return {
-        settings: parsed.settings,
-        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
-        products: parsed.products,
-      };
-    }
-    return null;
+    return parseStorePayload(parsed);
   } catch {
     return null;
   }
@@ -153,43 +170,41 @@ export async function fetchPublicRawData(
 export async function pullStoreDataFromGitHub(
   cfg: GitHubConfig,
 ): Promise<{ payload: GitHubStorePayload; sha: string | null }> {
-  if (!cfg.owner || !cfg.repo) {
+  if (!cfg.owner.trim() || !cfg.repo.trim()) {
     throw new Error('Enter Repository Owner and Name first.');
   }
-  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch.trim() || 'main')}`;
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
   };
-  if (cfg.token) {
-    headers.Authorization = `Bearer ${cfg.token}`;
+  if (cfg.token.trim()) {
+    headers.Authorization = `Bearer ${cfg.token.trim()}`;
   }
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
   }
   const file = (await res.json()) as { content: string; sha: string };
   const parsed = JSON.parse(base64ToUtf8(file.content)) as Partial<GitHubStorePayload>;
-  if (!parsed || !Array.isArray(parsed.products) || !parsed.settings) {
+  const payload = parseStorePayload(parsed);
+  if (!payload) {
     throw new Error('Remote JSON is missing required products or settings fields.');
   }
   return {
-    payload: {
-      settings: parsed.settings,
-      announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
-      products: parsed.products,
-    },
+    payload,
     sha: file.sha || null,
   };
 }
 
 async function refreshRemoteSha(cfg: GitHubConfig): Promise<string | null> {
-  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch.trim() || 'main')}`;
   const res = await fetch(url, {
     headers: {
       Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token}`,
+      Authorization: `Bearer ${cfg.token.trim()}`,
     },
+    cache: 'no-store',
   });
   if (!res.ok) return cfg.sha;
   const file = (await res.json()) as { sha?: string };
@@ -200,7 +215,7 @@ export async function pushStoreDataToGitHub(
   cfg: GitHubConfig,
   payload: GitHubStorePayload,
 ): Promise<{ sha: string | null }> {
-  if (!cfg.owner || !cfg.repo || !cfg.token) {
+  if (!cfg.owner.trim() || !cfg.repo.trim() || !cfg.token.trim()) {
     throw new Error('Set Repository Owner, Name, and Personal Access Token to push.');
   }
   const apiUrl = buildContentsUrl(cfg);
@@ -212,14 +227,14 @@ export async function pushStoreDataToGitHub(
     const body: Record<string, string> = {
       message: `Update NALA store data (${new Date().toISOString()})`,
       content: utf8ToBase64(snapshot),
-      branch: cfg.branch || 'main',
+      branch: cfg.branch.trim() || 'main',
     };
     if (currentSha) body.sha = currentSha;
     return fetch(apiUrl, {
       method: 'PUT',
       headers: {
         Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${cfg.token}`,
+        Authorization: `Bearer ${cfg.token.trim()}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -267,7 +282,7 @@ export async function uploadImageToGitHub(
   const repoPath = `assets/uploads/${folder}/${Date.now()}-${safeName}`;
   const { dataUrl, base64 } = await fileToBase64(file);
 
-  if (!cfg.owner || !cfg.repo || !cfg.token) {
+  if (!cfg.owner.trim() || !cfg.repo.trim() || !cfg.token.trim()) {
     return { url: dataUrl, uploadedToGitHub: false, repoPath };
   }
 
@@ -276,20 +291,21 @@ export async function uploadImageToGitHub(
     method: 'PUT',
     headers: {
       Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token}`,
+      Authorization: `Bearer ${cfg.token.trim()}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
       message: `Upload NALA ${folder} image: ${safeName}`,
       content: base64,
-      branch: cfg.branch || 'main',
+      branch: cfg.branch.trim() || 'main',
     }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
   }
-  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch || 'main')}/${repoPath}`;
+  const encodedPath = encodeRepoPath(repoPath);
+  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/${encodeURIComponent(cfg.branch.trim() || 'main')}/${encodedPath}`;
   return { url: rawUrl, uploadedToGitHub: true, repoPath };
 }
 
