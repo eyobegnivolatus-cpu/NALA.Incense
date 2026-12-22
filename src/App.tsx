@@ -272,6 +272,7 @@ export default function App() {
           lastSynced: new Date().toLocaleString(),
         };
         saveGitHubConfig(updated);
+        ghConfigRef.current = updated;
         setGhConfig(updated);
         setIsConnected(true);
         setIsDirty(false);
@@ -294,6 +295,12 @@ export default function App() {
       return;
     }
 
+    // Cancel any queued auto-sync timer so it doesn't race right behind this push
+    if (autoSyncTimerRef.current !== null) {
+      window.clearTimeout(autoSyncTimerRef.current);
+      autoSyncTimerRef.current = null;
+    }
+
     if (isPushingRef.current) {
       pendingPushRef.current = true;
       return;
@@ -311,6 +318,7 @@ export default function App() {
         lastSynced: new Date().toLocaleString(),
       };
       saveGitHubConfig(updated);
+      ghConfigRef.current = updated;
       setGhConfig(updated);
       setIsConnected(true);
       setIsDirty(false);
@@ -339,7 +347,7 @@ export default function App() {
     autoSyncTimerRef.current = window.setTimeout(() => {
       autoSyncTimerRef.current = null;
       void handlePushGitHub(ghConfigRef.current);
-    }, 900);
+    }, 2500);
   }, [handlePushGitHub]);
 
   const handleAdminUpdateProducts = useCallback(

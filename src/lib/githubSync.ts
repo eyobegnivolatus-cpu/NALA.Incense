@@ -352,14 +352,15 @@ export async function pullStoreDataFromGitHub(
   if (!cfg.owner || !cfg.repo) {
     throw new Error('Enter Repository Owner and Name first.');
   }
-  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+  const ref = encodeURIComponent(cfg.branch || 'main');
+  const url = `${buildContentsUrl(cfg)}?ref=${ref}&_t=${Date.now()}`;
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
   };
   if (cfg.token) {
     headers.Authorization = `Bearer ${cfg.token}`;
   }
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers, cache: 'no-store' });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
@@ -376,17 +377,65 @@ export async function pullStoreDataFromGitHub(
   };
 }
 
-async function refreshRemoteSha(cfg: GitHubConfig): Promise<string | null> {
-  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+/**
+ * Fetches the uncached blob SHA directly from GitHub.
+ * Uses both `cache: 'no-store'` and a timestamp param because GitHub's
+ * Contents API returns `Cache-Control: private, max-age=60`.
+ */
+async function refreshRemoteSha(cfg: GitHubConfig): Promise<{ sha: string | null; found: boolean }> {
+  const ref = encodeURIComponent(cfg.branch || 'main');
+  const url = `${buildContentsUrl(cfg)}?ref=${ref}&_t=${Date.now()}`;
   const res = await fetch(url, {
+    cache: 'no-store',
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: `Bearer ${cfg.token}`,
     },
   });
-  if (!res.ok) return cfg.sha;
+  if (res.status === 404) {
+    return { sha: null, found: false };
+  }
+  if (!res.ok) {
+    return { sha: cfg.sha, found: Boolean(cfg.sha) };
+  }
   const file = (await res.json()) as { sha?: string };
-  return file.sha || cfg.sha;
+  return { sha: file.sha || null, found: Boolean(file.sha) };
+}
+
+/**
+ * Fallback SHA lookup via the Git Trees/Commits API (not cached like Contents GET).
+ */
+async function fetchShaViaGitRef(cfg: GitHubConfig): Promise<string | null> {
+  const branch = encodeURIComponent(cfg.branch || 'main');
+  const path = (cfg.path || 'data.json').replace(/^\/+/, '');
+  const refUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/commits/${branch}?_t=${Date.now()}`;
+  try {
+    const commitRes = await fetch(refUrl, {
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${cfg.token}`,
+      },
+    });
+    if (!commitRes.ok) return null;
+    const commitData = (await commitRes.json()) as { commit?: { tree?: { sha?: string } } };
+    const treeSha = commitData.commit?.tree?.sha;
+    if (!treeSha) return null;
+    const treeUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${treeSha}?recursive=1&_t=${Date.now()}`;
+    const treeRes = await fetch(treeUrl, {
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${cfg.token}`,
+      },
+    });
+    if (!treeRes.ok) return null;
+    const treeData = (await treeRes.json()) as { tree?: Array<{ path?: string; sha?: string }> };
+    const entry = treeData.tree?.find((t) => t.path === path);
+    return entry?.sha || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function pushStoreDataToGitHub(
@@ -397,19 +446,18 @@ export async function pushStoreDataToGitHub(
     throw new Error('Set Repository Owner, Name, and Personal Access Token to push.');
   }
   const apiUrl = buildContentsUrl(cfg);
-  const snapshot = JSON.stringify(payload, null, 2);
-
-  let sha = await refreshRemoteSha(cfg);
+  const encodedContent = utf8ToBase64(JSON.stringify(payload, null, 2));
 
   const sendPut = async (currentSha: string | null) => {
     const body: Record<string, string> = {
       message: `Update NALA store data (${new Date().toISOString()})`,
-      content: utf8ToBase64(snapshot),
+      content: encodedContent,
       branch: cfg.branch || 'main',
     };
     if (currentSha) body.sha = currentSha;
     return fetch(apiUrl, {
       method: 'PUT',
+      cache: 'no-store',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${cfg.token}`,
@@ -419,11 +467,40 @@ export async function pushStoreDataToGitHub(
     });
   };
 
+  // Fast path: reuse the known SHA first (1 round trip instead of 2)
+  let sha: string | null = cfg.sha || null;
+  if (!sha) {
+    const latest = await refreshRemoteSha(cfg);
+    sha = latest.found ? latest.sha : null;
+  }
+
   let res = await sendPut(sha);
-  if (res.status === 409 || res.status === 422) {
-    sha = await refreshRemoteSha(cfg);
+  let attempts = 0;
+
+  while ((res.status === 409 || res.status === 422) && attempts < 3) {
+    attempts += 1;
+    // Brief pause so GitHub's edge reflects the latest commit
+    await new Promise((r) => setTimeout(r, attempts * 150));
+
+    let nextSha: string | null = null;
+    if (attempts === 1) {
+      const latest = await refreshRemoteSha(cfg);
+      nextSha = latest.found ? latest.sha : null;
+    } else {
+      // On repeated 409, bypass Contents GET cache completely via Git tree API
+      nextSha = await fetchShaViaGitRef(cfg);
+    }
+
+    // If we got the exact same stale SHA again, fall through to Git tree lookup
+    if (nextSha && nextSha === sha && attempts === 1) {
+      const treeSha = await fetchShaViaGitRef(cfg);
+      if (treeSha) nextSha = treeSha;
+    }
+
+    sha = nextSha;
     res = await sendPut(sha);
   }
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
