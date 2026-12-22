@@ -12,6 +12,7 @@ import {
   NalaProduct,
   NalaSettings,
   ProductCategory,
+  RITUAL_METHODS,
   ScrollChapter,
 } from './data/nalaCatalog';
 import {
@@ -21,6 +22,7 @@ import {
   downloadDataJson,
   fetchPublicRawData,
   loadGitHubConfig,
+  normalizeImageUrl,
   pullStoreDataFromGitHub,
   pushStoreDataToGitHub,
   saveGitHubConfig,
@@ -233,7 +235,7 @@ export default function App() {
       setProducts(remote.products);
       setAnnouncements(remote.announcements);
       setSettings(remote.settings);
-      if (remote.scrollShowcaseOverrides) {
+      if (remote.scrollShowcaseOverrides && typeof remote.scrollShowcaseOverrides === 'object') {
         setShowcaseOverrides(remote.scrollShowcaseOverrides);
       }
       setIsConnected(true);
@@ -353,6 +355,20 @@ export default function App() {
   const handleAdminUpdateSettings = useCallback(
     (next: NalaSettings) => {
       setSettings(next);
+      scheduleAutoSync();
+    },
+    [scheduleAutoSync],
+  );
+
+  const handleUpdateShowcaseDescription = useCallback(
+    (chapterId: string, cardDescription: string) => {
+      setShowcaseOverrides((prev) => ({
+        ...prev,
+        [chapterId]: {
+          ...prev[chapterId],
+          cardDescription,
+        },
+      }));
       scheduleAutoSync();
     },
     [scheduleAutoSync],
@@ -478,6 +494,8 @@ export default function App() {
         products={products}
         announcements={announcements}
         settings={settings}
+        showcaseOverrides={showcaseOverrides}
+        onUpdateShowcaseDescription={handleUpdateShowcaseDescription}
         ghConfig={ghConfig}
         isConnected={isConnected}
         isDirty={isDirty}
@@ -562,22 +580,31 @@ export default function App() {
 
       {/* Live Announcement Banner managed from Admin Console */}
       {liveBanner && (
-        <div className="fixed inset-x-0 top-16 z-30 border-b border-[#DFC58B]/30 bg-[#0B183E]/92 px-4 py-2 text-center text-xs text-[#F5F0E6] backdrop-blur-md">
-          <span className="mr-2 text-[10px] font-semibold tracking-[0.18em] text-[#DFC58B]">
-            {liveBanner.category}
-          </span>
-          <span className="font-medium">{liveBanner.title}</span>
-          {liveBanner.message && (
-            <span className="ml-2 hidden text-slate-300 sm:inline">
-              — {liveBanner.message}
-            </span>
+        <div className="fixed inset-x-0 top-16 z-30 flex items-center justify-center gap-3 border-b border-[#DFC58B]/30 bg-[#0B183E]/92 px-4 py-2 text-center text-xs text-[#F5F0E6] backdrop-blur-md">
+          {liveBanner.imageUrl && (
+            <img
+              src={normalizeImageUrl(liveBanner.imageUrl)}
+              alt={liveBanner.title}
+              className="h-7 w-7 shrink-0 rounded-sm border border-white/15 object-cover"
+            />
           )}
+          <div className="truncate">
+            <span className="mr-2 text-[10px] font-semibold tracking-[0.18em] text-[#DFC58B]">
+              {liveBanner.category}
+            </span>
+            <span className="font-medium">{liveBanner.title}</span>
+            {liveBanner.message && (
+              <span className="ml-2 hidden text-slate-300 sm:inline">
+                — {liveBanner.message}
+              </span>
+            )}
+          </div>
           {liveBanner.ctaLabel && safeBannerHref && (
             <a
               href={safeBannerHref}
               target={safeBannerHref.startsWith('http') ? '_blank' : undefined}
               rel={safeBannerHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-              className="ml-3 font-semibold text-[#DFC58B] underline underline-offset-4 hover:text-white"
+              className="shrink-0 font-semibold text-[#DFC58B] underline underline-offset-4 hover:text-white"
             >
               {liveBanner.ctaLabel}
             </a>
@@ -737,36 +764,24 @@ export default function App() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="border border-white/12 bg-[#071024] p-6">
-                <span className="font-mono text-xs text-[#DFC58B]">01</span>
-                <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
-                  Ember &amp; Charcoal
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  Allow natural charcoal or electric incense burner to reach an even
-                  ash layer before placing bakhoor or mastic.
-                </p>
-              </div>
-              <div className="border border-white/12 bg-[#071024] p-6">
-                <span className="font-mono text-xs text-[#DFC58B]">02</span>
-                <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
-                  Silk &amp; Wardrobe
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  Pass garments gently above the rising resin smoke to anchor warm
-                  oud, amber, and floral notes.
-                </p>
-              </div>
-              <div className="border border-white/12 bg-[#071024] p-6">
-                <span className="font-mono text-xs text-[#DFC58B]">03</span>
-                <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
-                  Direct Concierge
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  Finalize custom orders or delivery requests directly via WhatsApp,
-                  Instagram, or phone from your bag.
-                </p>
-              </div>
+              {RITUAL_METHODS.map((method, index) => (
+                <div
+                  key={method.id ?? method.title ?? index}
+                  className="border border-white/12 bg-[#071024] p-6"
+                >
+                  <span className="font-mono text-xs text-[#DFC58B]">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
+                    {method.title}
+                  </h3>
+                  {method.description && (
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                      {method.description}
+                    </p>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </section>
