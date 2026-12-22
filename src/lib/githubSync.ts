@@ -136,13 +136,20 @@ function buildContentsUrl(cfg: GitHubConfig, customPath?: string): string {
   return `https://api.github.com/repos/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/contents/${path}`;
 }
 
-function parseStorePayload(parsed: Partial<GitHubStorePayload>): GitHubStorePayload | null {
+export function parseStorePayload(
+  parsed: Partial<GitHubStorePayload>,
+): GitHubStorePayload | null {
   if (!parsed || !Array.isArray(parsed.products) || !parsed.settings) {
     return null;
   }
   return {
     settings: parsed.settings,
-    announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+    announcements: Array.isArray(parsed.announcements)
+      ? parsed.announcements.map((a) => ({
+          ...a,
+          imageUrl: a.imageUrl ? normalizeImageUrl(a.imageUrl) : undefined,
+        }))
+      : [],
     products: parsed.products,
     scrollShowcaseOverrides:
       parsed.scrollShowcaseOverrides && typeof parsed.scrollShowcaseOverrides === 'object'
