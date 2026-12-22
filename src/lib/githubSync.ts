@@ -1,22 +1,19 @@
-import { NalaAnnouncement, NalaProduct, NalaSettings } from '../data/nalaCatalog';
-
-export interface ScrollShowcaseOverride {
-  wordLeft?: string;
-  wordRight?: string;
-  arabic?: string;
-  cardTitle?: string;
-  cardSubtitle?: string;
-  cardDescription?: string;
-  sizeLabel?: string;
-  priceLabel?: string;
-  notes?: string[];
-}
+import {
+  NALA_SETTINGS,
+  NalaAnnouncement,
+  NalaProduct,
+  NalaSettings,
+  ProductCategory,
+  SCROLL_CHAPTERS,
+  ScrollChapter,
+} from '../data/nalaCatalog';
 
 export interface GitHubStorePayload {
   settings: NalaSettings;
   announcements: NalaAnnouncement[];
   products: NalaProduct[];
-  scrollShowcaseOverrides?: Record<string, ScrollShowcaseOverride>;
+  showcaseChapters?: ScrollChapter[];
+  heroSlides?: unknown[];
 }
 
 export interface GitHubConfig {
@@ -29,6 +26,30 @@ export interface GitHubConfig {
   sha: string | null;
   lastSynced: string | null;
 }
+
+const VALID_CATEGORIES = new Set<Exclude<ProductCategory, 'all'>>([
+  'bakhoor',
+  'mastic',
+  'burners',
+  'mists',
+]);
+
+const VALID_VISUALS = new Set<NalaProduct['visualType']>([
+  'valea-bottle',
+  'igneus-bottle',
+  'dossari-jar',
+  'mastic-gems',
+  'ceramic-burner',
+  'resin-shavings',
+  'gift-box',
+]);
+
+const VALID_ANN_CATEGORIES = new Set<NalaAnnouncement['category']>([
+  'EVENT',
+  'NEW PRODUCT',
+  'PROMO',
+  'UPDATE',
+]);
 
 const KEY_OWNER = 'nala_gh_owner';
 const KEY_REPO = 'nala_gh_repo';
@@ -54,6 +75,188 @@ export function normalizeImageUrl(rawUrl?: string): string {
     return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
   }
   return url;
+}
+
+export function isGoogleDriveUrl(rawUrl?: string): boolean {
+  return /drive\.google\.com/i.test((rawUrl || '').trim());
+}
+
+export function normalizeShowcaseChapters(raw: unknown): ScrollChapter[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return SCROLL_CHAPTERS.map((c) => ({ ...c, notes: [...c.notes] }));
+  }
+  return SCROLL_CHAPTERS.map((fallback, idx) => {
+    const match =
+      (raw.find(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          (item as { id?: string }).id === fallback.id,
+      ) as Partial<ScrollChapter> | undefined) ??
+      (raw[idx] && typeof raw[idx] === 'object'
+        ? (raw[idx] as Partial<ScrollChapter>)
+        : undefined);
+
+    if (!match) return { ...fallback, notes: [...fallback.notes] };
+
+    return {
+      ...fallback,
+      productId:
+        typeof match.productId === 'string' && match.productId.trim()
+          ? match.productId.trim()
+          : fallback.productId,
+      wordLeft:
+        typeof match.wordLeft === 'string' && match.wordLeft.trim()
+          ? match.wordLeft.trim()
+          : fallback.wordLeft,
+      wordRight:
+        typeof match.wordRight === 'string' && match.wordRight.trim()
+          ? match.wordRight.trim()
+          : fallback.wordRight,
+      arabic:
+        typeof match.arabic === 'string' ? match.arabic : fallback.arabic,
+      cardTitle:
+        typeof match.cardTitle === 'string' && match.cardTitle.trim()
+          ? match.cardTitle.trim()
+          : fallback.cardTitle,
+      cardSubtitle:
+        typeof match.cardSubtitle === 'string'
+          ? match.cardSubtitle
+          : fallback.cardSubtitle,
+      cardDescription:
+        typeof match.cardDescription === 'string'
+          ? match.cardDescription
+          : fallback.cardDescription,
+      sizeLabel:
+        typeof match.sizeLabel === 'string' && match.sizeLabel.trim()
+          ? match.sizeLabel.trim()
+          : fallback.sizeLabel,
+      priceLabel:
+        typeof match.priceLabel === 'string' && match.priceLabel.trim()
+          ? match.priceLabel.trim()
+          : fallback.priceLabel,
+      priceNumeric:
+        typeof match.priceNumeric === 'number' && Number.isFinite(match.priceNumeric)
+          ? match.priceNumeric
+          : fallback.priceNumeric,
+      notes: Array.isArray(match.notes)
+        ? match.notes.map((n) => String(n).trim()).filter(Boolean)
+        : [...fallback.notes],
+    };
+  });
+}
+
+function normalizeStorePayload(raw: unknown): GitHubStorePayload | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.products)) return null;
+
+  const rawSettings =
+    obj.settings && typeof obj.settings === 'object'
+      ? (obj.settings as Partial<NalaSettings>)
+      : {};
+
+  const settings: NalaSettings = {
+    brand: rawSettings.brand?.trim() || NALA_SETTINGS.brand,
+    arabicBrand: rawSettings.arabicBrand?.trim() || NALA_SETTINGS.arabicBrand,
+    tagline: rawSettings.tagline?.trim() || NALA_SETTINGS.tagline,
+    location: rawSettings.location?.trim() || NALA_SETTINGS.location,
+    instagram: (rawSettings.instagram || NALA_SETTINGS.instagram)
+      .replace(/^@/, '')
+      .trim(),
+    phone: rawSettings.phone?.trim() || NALA_SETTINGS.phone,
+    whatsapp:
+      (rawSettings.whatsapp || NALA_SETTINGS.whatsapp).replace(/[^\d]/g, '') ||
+      NALA_SETTINGS.whatsapp,
+  };
+
+  const products: NalaProduct[] = obj.products.map((item, idx) => {
+    const p = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+    const rawCat = String(p.category || 'mists') as Exclude<ProductCategory, 'all'>;
+    const category = VALID_CATEGORIES.has(rawCat) ? rawCat : 'mists';
+    const rawVisual = String(p.visualType || 'dossari-jar') as NalaProduct['visualType'];
+    const visualType = VALID_VISUALS.has(rawVisual) ? rawVisual : 'dossari-jar';
+
+    const rawVariants = Array.isArray(p.variants) ? p.variants : [];
+    const variants =
+      rawVariants.length > 0
+        ? rawVariants.map((v) => {
+            const vo = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+            return {
+              label: String(vo.label || 'Standard'),
+              price: Math.max(0, Number(vo.price) || 0),
+            };
+          })
+        : [{ label: 'Standard', price: Math.max(0, Number(p.price) || 0) }];
+
+    const rawNotes = Array.isArray(p.notes)
+      ? p.notes.map((n) => String(n).trim()).filter(Boolean)
+      : [];
+
+    const img = normalizeImageUrl(
+      typeof p.customImageUrl === 'string' && p.customImageUrl.trim()
+        ? p.customImageUrl
+        : typeof p.imageUrl === 'string'
+          ? p.imageUrl
+          : '',
+    );
+
+    return {
+      id: String(p.id || `item-${idx + 1}`),
+      code: String(p.code || String(idx + 1).padStart(2, '0')),
+      name: String(p.name || 'Untitled Item'),
+      arabic: typeof p.arabic === 'string' ? p.arabic : '',
+      category,
+      subtitle: typeof p.subtitle === 'string' ? p.subtitle : '',
+      notes: rawNotes,
+      description: typeof p.description === 'string' ? p.description : '',
+      burnGuide:
+        typeof p.burnGuide === 'string'
+          ? p.burnGuide
+          : 'Warm gently using charcoal or an electric diffuser.',
+      variants,
+      visualType,
+      customImageUrl: img || undefined,
+      imageUrl: img || undefined,
+    };
+  });
+
+  const announcements: NalaAnnouncement[] = Array.isArray(obj.announcements)
+    ? obj.announcements.map((item, idx) => {
+        const a = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+        const rawCat = String(a.category || 'UPDATE') as NalaAnnouncement['category'];
+        const normalizedAnnImg = normalizeImageUrl(
+          typeof a.imageUrl === 'string' ? a.imageUrl : '',
+        );
+        return {
+          id: String(a.id || `ann-${idx + 1}`),
+          title: String(a.title || ''),
+          category: VALID_ANN_CATEGORIES.has(rawCat) ? rawCat : 'UPDATE',
+          message: String(a.message || ''),
+          date: String(a.date || new Date().toISOString().slice(0, 10)),
+          showInBanner: Boolean(a.showInBanner),
+          published: a.published === undefined ? true : Boolean(a.published),
+          featured: Boolean(a.featured),
+          imageUrl: normalizedAnnImg || undefined,
+          ctaLabel:
+            typeof a.ctaLabel === 'string' && a.ctaLabel.trim()
+              ? a.ctaLabel.trim()
+              : undefined,
+          ctaLink:
+            typeof a.ctaLink === 'string' && a.ctaLink.trim()
+              ? a.ctaLink.trim()
+              : undefined,
+        };
+      })
+    : [];
+
+  return {
+    settings,
+    announcements,
+    products,
+    showcaseChapters: normalizeShowcaseChapters(obj.showcaseChapters),
+    ...(Array.isArray(obj.heroSlides) ? { heroSlides: obj.heroSlides } : {}),
+  };
 }
 
 /**
@@ -122,53 +325,22 @@ export function saveGitHubConfig(cfg: GitHubConfig): void {
   }
 }
 
-function encodeRepoPath(rawPath: string): string {
-  return rawPath
-    .replace(/^\/+/, '')
-    .split('/')
-    .filter(Boolean)
-    .map((segment) => encodeURIComponent(segment))
-    .join('/');
-}
-
 function buildContentsUrl(cfg: GitHubConfig, customPath?: string): string {
-  const path = encodeRepoPath(customPath || cfg.path || 'data.json');
-  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/contents/${path}`;
-}
-
-export function parseStorePayload(
-  parsed: Partial<GitHubStorePayload>,
-): GitHubStorePayload | null {
-  if (!parsed || !Array.isArray(parsed.products) || !parsed.settings) {
-    return null;
-  }
-  return {
-    settings: parsed.settings,
-    announcements: Array.isArray(parsed.announcements)
-      ? parsed.announcements.map((a) => ({
-          ...a,
-          imageUrl: a.imageUrl ? normalizeImageUrl(a.imageUrl) : undefined,
-        }))
-      : [],
-    products: parsed.products,
-    scrollShowcaseOverrides:
-      parsed.scrollShowcaseOverrides && typeof parsed.scrollShowcaseOverrides === 'object'
-        ? parsed.scrollShowcaseOverrides
-        : {},
-  };
+  const path = (customPath || cfg.path || 'data.json').replace(/^\/+/, '');
+  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
 }
 
 export async function fetchPublicRawData(
   cfg: GitHubConfig,
 ): Promise<GitHubStorePayload | null> {
-  if (!cfg.owner.trim() || !cfg.repo.trim()) return null;
-  const path = encodeRepoPath(cfg.path || 'data.json');
-  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/${encodeURIComponent(cfg.branch.trim() || 'main')}/${path}?t=${Date.now()}`;
+  if (!cfg.owner || !cfg.repo) return null;
+  const path = (cfg.path || 'data.json').replace(/^\/+/, '');
+  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch || 'main')}/${path}?t=${Date.now()}`;
   try {
     const res = await fetch(rawUrl, { cache: 'no-store' });
     if (!res.ok) return null;
-    const parsed = (await res.json()) as Partial<GitHubStorePayload>;
-    return parseStorePayload(parsed);
+    const parsed = await res.json();
+    return normalizeStorePayload(parsed);
   } catch {
     return null;
   }
@@ -177,26 +349,26 @@ export async function fetchPublicRawData(
 export async function pullStoreDataFromGitHub(
   cfg: GitHubConfig,
 ): Promise<{ payload: GitHubStorePayload; sha: string | null }> {
-  if (!cfg.owner.trim() || !cfg.repo.trim()) {
+  if (!cfg.owner || !cfg.repo) {
     throw new Error('Enter Repository Owner and Name first.');
   }
-  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch.trim() || 'main')}`;
+  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
   };
-  if (cfg.token.trim()) {
-    headers.Authorization = `Bearer ${cfg.token.trim()}`;
+  if (cfg.token) {
+    headers.Authorization = `Bearer ${cfg.token}`;
   }
-  const res = await fetch(url, { headers, cache: 'no-store' });
+  const res = await fetch(url, { headers });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
   }
   const file = (await res.json()) as { content: string; sha: string };
-  const parsed = JSON.parse(base64ToUtf8(file.content)) as Partial<GitHubStorePayload>;
-  const payload = parseStorePayload(parsed);
+  const parsed = JSON.parse(base64ToUtf8(file.content));
+  const payload = normalizeStorePayload(parsed);
   if (!payload) {
-    throw new Error('Remote JSON is missing required products or settings fields.');
+    throw new Error('Remote JSON is missing required products array.');
   }
   return {
     payload,
@@ -205,13 +377,12 @@ export async function pullStoreDataFromGitHub(
 }
 
 async function refreshRemoteSha(cfg: GitHubConfig): Promise<string | null> {
-  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch.trim() || 'main')}`;
+  const url = `${buildContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
   const res = await fetch(url, {
     headers: {
       Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token.trim()}`,
+      Authorization: `Bearer ${cfg.token}`,
     },
-    cache: 'no-store',
   });
   if (!res.ok) return cfg.sha;
   const file = (await res.json()) as { sha?: string };
@@ -222,7 +393,7 @@ export async function pushStoreDataToGitHub(
   cfg: GitHubConfig,
   payload: GitHubStorePayload,
 ): Promise<{ sha: string | null }> {
-  if (!cfg.owner.trim() || !cfg.repo.trim() || !cfg.token.trim()) {
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
     throw new Error('Set Repository Owner, Name, and Personal Access Token to push.');
   }
   const apiUrl = buildContentsUrl(cfg);
@@ -234,14 +405,14 @@ export async function pushStoreDataToGitHub(
     const body: Record<string, string> = {
       message: `Update NALA store data (${new Date().toISOString()})`,
       content: utf8ToBase64(snapshot),
-      branch: cfg.branch.trim() || 'main',
+      branch: cfg.branch || 'main',
     };
     if (currentSha) body.sha = currentSha;
     return fetch(apiUrl, {
       method: 'PUT',
       headers: {
         Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${cfg.token.trim()}`,
+        Authorization: `Bearer ${cfg.token}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
@@ -280,7 +451,7 @@ function fileToBase64(file: File): Promise<{ dataUrl: string; base64: string }> 
 export async function uploadImageToGitHub(
   cfg: GitHubConfig,
   file: File,
-  folder: 'products' | 'slides',
+  folder: 'products' | 'slides' | 'announcements',
 ): Promise<{ url: string; uploadedToGitHub: boolean; repoPath: string }> {
   const safeName = (file.name || 'upload.jpg')
     .toLowerCase()
@@ -289,7 +460,7 @@ export async function uploadImageToGitHub(
   const repoPath = `assets/uploads/${folder}/${Date.now()}-${safeName}`;
   const { dataUrl, base64 } = await fileToBase64(file);
 
-  if (!cfg.owner.trim() || !cfg.repo.trim() || !cfg.token.trim()) {
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
     return { url: dataUrl, uploadedToGitHub: false, repoPath };
   }
 
@@ -298,21 +469,20 @@ export async function uploadImageToGitHub(
     method: 'PUT',
     headers: {
       Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token.trim()}`,
+      Authorization: `Bearer ${cfg.token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
       message: `Upload NALA ${folder} image: ${safeName}`,
       content: base64,
-      branch: cfg.branch.trim() || 'main',
+      branch: cfg.branch || 'main',
     }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
   }
-  const encodedPath = encodeRepoPath(repoPath);
-  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/${encodeURIComponent(cfg.branch.trim() || 'main')}/${encodedPath}`;
+  const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch || 'main')}/${repoPath}`;
   return { url: rawUrl, uploadedToGitHub: true, repoPath };
 }
 

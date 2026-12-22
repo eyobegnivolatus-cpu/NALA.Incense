@@ -10,6 +10,7 @@ import {
   RefreshCw,
   RotateCcw,
   Settings,
+  SlidersHorizontal,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -18,15 +19,20 @@ import {
   NalaProduct,
   NalaSettings,
   ProductCategory,
+  SCROLL_CHAPTERS,
+  ScrollChapter,
 } from '../data/nalaCatalog';
-import { GitHubConfig, ScrollShowcaseOverride, normalizeImageUrl } from '../lib/githubSync';
-import { SCROLL_CHAPTERS } from '../data/nalaCatalog';
+import {
+  GitHubConfig,
+  isGoogleDriveUrl,
+  normalizeImageUrl,
+} from '../lib/githubSync';
 
 interface AdminConsoleViewProps {
   products: NalaProduct[];
   announcements: NalaAnnouncement[];
   settings: NalaSettings;
-  showcaseOverrides: Record<string, ScrollShowcaseOverride>;
+  showcaseChapters: ScrollChapter[];
   ghConfig: GitHubConfig;
   isConnected: boolean;
   isDirty: boolean;
@@ -36,7 +42,7 @@ interface AdminConsoleViewProps {
   onUpdateProducts: (next: NalaProduct[]) => void;
   onUpdateAnnouncements: (next: NalaAnnouncement[]) => void;
   onUpdateSettings: (next: NalaSettings) => void;
-  onUpdateShowcaseOverrides: (next: Record<string, ScrollShowcaseOverride>) => void;
+  onUpdateShowcaseChapters: (next: ScrollChapter[]) => void;
   onResetDefaults: () => void;
   onSaveGhConfig: (next: GitHubConfig) => void;
   onPullGitHub: (overrideConfig?: GitHubConfig) => Promise<void>;
@@ -44,19 +50,19 @@ interface AdminConsoleViewProps {
   onDownloadJson: () => void;
   onUploadImage: (
     file: File,
-    folder: 'products' | 'slides',
+    folder: 'products' | 'slides' | 'announcements',
   ) => Promise<{ url: string; uploadedToGitHub: boolean; repoPath: string }>;
   onBackToStore: () => void;
   onLock: () => void;
 }
 
-type AdminTab = 'github' | 'products' | 'announcements' | 'showcase' | 'settings';
+type AdminTab = 'github' | 'showcase' | 'announcements' | 'products' | 'settings';
 
 export function AdminConsoleView({
   products,
   announcements,
   settings,
-  showcaseOverrides,
+  showcaseChapters,
   ghConfig,
   isConnected,
   isDirty,
@@ -66,7 +72,7 @@ export function AdminConsoleView({
   onUpdateProducts,
   onUpdateAnnouncements,
   onUpdateSettings,
-  onUpdateShowcaseOverrides,
+  onUpdateShowcaseChapters,
   onResetDefaults,
   onSaveGhConfig,
   onPullGitHub,
@@ -76,7 +82,7 @@ export function AdminConsoleView({
   onBackToStore,
   onLock,
 }: AdminConsoleViewProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>('github');
+  const [activeTab, setActiveTab] = useState<AdminTab>('showcase');
   const [savedNotice, setSavedNotice] = useState('');
 
   // GitHub form state
@@ -116,11 +122,82 @@ export function AdminConsoleView({
   const [aCategory, setACategory] = useState<NalaAnnouncement['category']>('NEW PRODUCT');
   const [aMessage, setAMessage] = useState('');
   const [aDate, setADate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [aImageUrl, setAImageUrl] = useState('');
+  const [aImageFailed, setAImageFailed] = useState(false);
+  const [aUploadStatus, setAUploadStatus] = useState('');
+  const [aIsUploading, setAIsUploading] = useState(false);
   const [aCtaLabel, setACtaLabel] = useState('');
   const [aCtaLink, setACtaLink] = useState('');
+  const [aFeatured, setAFeatured] = useState(true);
   const [aShowBanner, setAShowBanner] = useState(true);
   const [aPublished, setAPublished] = useState(true);
-  const [aImageUrl, setAImageUrl] = useState('');
+
+  // Showcase editor state
+  const [selectedStageIdx, setSelectedStageIdx] = useState(0);
+  const currentStage =
+    showcaseChapters[selectedStageIdx] || SCROLL_CHAPTERS[0];
+  const [scWordLeft, setScWordLeft] = useState(currentStage.wordLeft);
+  const [scWordRight, setScWordRight] = useState(currentStage.wordRight);
+  const [scArabic, setScArabic] = useState(currentStage.arabic);
+  const [scTitle, setScTitle] = useState(currentStage.cardTitle);
+  const [scSubtitle, setScSubtitle] = useState(currentStage.cardSubtitle);
+  const [scDescription, setScDescription] = useState(currentStage.cardDescription);
+  const [scSizeLabel, setScSizeLabel] = useState(currentStage.sizeLabel);
+  const [scPriceLabel, setScPriceLabel] = useState(currentStage.priceLabel);
+  const [scProductId, setScProductId] = useState(currentStage.productId);
+
+  useEffect(() => {
+    const ch = showcaseChapters[selectedStageIdx] || SCROLL_CHAPTERS[0];
+    setScWordLeft(ch.wordLeft);
+    setScWordRight(ch.wordRight);
+    setScArabic(ch.arabic);
+    setScTitle(ch.cardTitle);
+    setScSubtitle(ch.cardSubtitle);
+    setScDescription(ch.cardDescription);
+    setScSizeLabel(ch.sizeLabel);
+    setScPriceLabel(ch.priceLabel);
+    setScProductId(ch.productId);
+  }, [selectedStageIdx, showcaseChapters]);
+
+  const handleSaveShowcaseStage = (e: React.FormEvent) => {
+    e.preventDefault();
+    const numericMatch = scPriceLabel.replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+    const next = showcaseChapters.map((ch, idx) =>
+      idx === selectedStageIdx
+        ? {
+            ...ch,
+            wordLeft: scWordLeft.trim() || ch.wordLeft,
+            wordRight: scWordRight.trim() || ch.wordRight,
+            arabic: scArabic.trim(),
+            cardTitle: scTitle.trim() || ch.cardTitle,
+            cardSubtitle: scSubtitle.trim(),
+            cardDescription: scDescription.trim(),
+            sizeLabel: scSizeLabel.trim() || ch.sizeLabel,
+            priceLabel: scPriceLabel.trim() || ch.priceLabel,
+            priceNumeric: numericMatch ? Number(numericMatch[0]) : ch.priceNumeric,
+            productId: scProductId || ch.productId,
+          }
+        : ch,
+    );
+    onUpdateShowcaseChapters(next);
+    flashNotice(`Stage 0${selectedStageIdx + 1} updated live.`);
+  };
+
+  const handleResetShowcaseStage = () => {
+    const def = SCROLL_CHAPTERS[selectedStageIdx] || SCROLL_CHAPTERS[0];
+    const next = showcaseChapters.map((ch, idx) =>
+      idx === selectedStageIdx ? { ...def, notes: [...def.notes] } : ch,
+    );
+    onUpdateShowcaseChapters(next);
+    flashNotice(`Stage 0${selectedStageIdx + 1} restored to default.`);
+  };
+
+  const handleResetAllShowcase = () => {
+    onUpdateShowcaseChapters(
+      SCROLL_CHAPTERS.map((c) => ({ ...c, notes: [...c.notes] })),
+    );
+    flashNotice('All showcase stages restored to default.');
+  };
 
   // Settings editor state (kept in sync when GitHub pull updates props)
   const [sPhone, setSPhone] = useState(settings.phone);
@@ -308,11 +385,14 @@ export function AdminConsoleView({
     setACategory('NEW PRODUCT');
     setAMessage('');
     setADate(new Date().toISOString().slice(0, 10));
+    setAImageUrl('');
+    setAImageFailed(false);
+    setAUploadStatus('');
     setACtaLabel('');
     setACtaLink('');
+    setAFeatured(announcements.length === 0);
     setAShowBanner(true);
     setAPublished(true);
-    setAImageUrl('');
   };
 
   const handleEditAnn = (a: NalaAnnouncement) => {
@@ -321,26 +401,60 @@ export function AdminConsoleView({
     setACategory(a.category);
     setAMessage(a.message);
     setADate(a.date);
+    setAImageUrl(a.imageUrl || '');
+    setAImageFailed(false);
+    setAUploadStatus('');
     setACtaLabel(a.ctaLabel || '');
     setACtaLink(a.ctaLink || '');
+    setAFeatured(Boolean(a.featured));
     setAShowBanner(a.showInBanner);
     setAPublished(a.published);
-    setAImageUrl(a.imageUrl || '');
+  };
+
+  const handleAnnImageFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAIsUploading(true);
+    setAUploadStatus(
+      ghConfig.owner && ghConfig.repo && ghConfig.token
+        ? 'Uploading image to GitHub repository...'
+        : 'Encoding image locally (connect GitHub to host permanently)...',
+    );
+    try {
+      const result = await onUploadImage(file, 'announcements');
+      setAImageUrl(result.url);
+      setAImageFailed(false);
+      setAUploadStatus(
+        result.uploadedToGitHub
+          ? `Uploaded to ${result.repoPath}`
+          : 'Loaded locally. Connect GitHub PAT to upload directly to repo.',
+      );
+    } catch (err) {
+      setAUploadStatus(
+        `Upload failed: ${err instanceof Error ? err.message : 'Unknown error'}`,
+      );
+    } finally {
+      setAIsUploading(false);
+    }
   };
 
   const handleSaveAnn = (e: React.FormEvent) => {
     e.preventDefault();
     if (!aTitle.trim()) return;
+    const normalizedAnnImg = normalizeImageUrl(aImageUrl);
     const payload = {
       title: aTitle.trim(),
       category: aCategory,
       message: aMessage.trim(),
       date: aDate,
+      imageUrl: normalizedAnnImg || undefined,
       ctaLabel: aCtaLabel.trim() || undefined,
       ctaLink: aCtaLink.trim() || undefined,
+      featured: aFeatured,
       showInBanner: aShowBanner,
       published: aPublished,
-      imageUrl: normalizeImageUrl(aImageUrl) || undefined,
     };
     if (editingAnnId) {
       onUpdateAnnouncements(
@@ -395,6 +509,8 @@ export function AdminConsoleView({
         : 'border-white/20 bg-white/5 text-slate-300';
 
   const previewImg = normalizeImageUrl(pImageUrl);
+  const annPreviewImg = normalizeImageUrl(aImageUrl);
+  const annIsDrive = isGoogleDriveUrl(aImageUrl);
 
   return (
     <div className="min-h-screen bg-[#050B18] text-[#F5F0E6]">
@@ -493,15 +609,15 @@ export function AdminConsoleView({
         <div className="flex flex-wrap border border-white/15 bg-[#070E20]">
           <button
             type="button"
-            onClick={() => setActiveTab('github')}
+            onClick={() => setActiveTab('showcase')}
             className={`flex h-11 items-center gap-2 px-5 text-xs font-medium tracking-[0.14em] transition-colors ${
-              activeTab === 'github'
+              activeTab === 'showcase'
                 ? 'bg-[#F5F0E6] font-semibold text-[#050B18]'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}
           >
-            <GitBranch className="h-3.5 w-3.5" />
-            <span>GitHub Sync</span>
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>Showcase Text</span>
           </button>
           <button
             type="button"
@@ -529,14 +645,15 @@ export function AdminConsoleView({
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('showcase')}
+            onClick={() => setActiveTab('github')}
             className={`flex h-11 items-center gap-2 border-l border-white/15 px-5 text-xs font-medium tracking-[0.14em] transition-colors ${
-              activeTab === 'showcase'
+              activeTab === 'github'
                 ? 'bg-[#F5F0E6] font-semibold text-[#050B18]'
                 : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}
           >
-            <span>Showcase Text</span>
+            <GitBranch className="h-3.5 w-3.5" />
+            <span>GitHub Sync</span>
           </button>
           <button
             type="button"
@@ -551,6 +668,289 @@ export function AdminConsoleView({
             <span>Store Settings</span>
           </button>
         </div>
+
+        {/* SHOWCASE TEXT TAB */}
+        {activeTab === 'showcase' && (
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <form
+              onSubmit={handleSaveShowcaseStage}
+              className="space-y-4 border border-white/12 bg-[#070E20] p-6 lg:col-span-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/12 pb-3">
+                <h2 className="font-display text-2xl text-[#F5F0E6]">
+                  Edit 3D Showcase Copy
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleResetAllShowcase}
+                  className="text-[11px] text-slate-400 underline underline-offset-4 hover:text-[#DFC58B]"
+                >
+                  Reset All Stages
+                </button>
+              </div>
+
+              {/* Stage Selector */}
+              <div className="grid grid-cols-4 border border-white/15 bg-[#050B18]">
+                {showcaseChapters.map((ch, idx) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => setSelectedStageIdx(idx)}
+                    className={`h-10 text-xs font-medium tabular-nums transition-colors ${
+                      idx > 0 ? 'border-l border-white/15' : ''
+                    } ${
+                      selectedStageIdx === idx
+                        ? 'bg-[#F5F0E6] font-semibold text-[#050B18]'
+                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    Stage 0{ch.index}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Left Giant Word
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={scWordLeft}
+                    onChange={(e) => setScWordLeft(e.target.value)}
+                    placeholder="VALÈA"
+                    className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Right Giant Word
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={scWordRight}
+                    onChange={(e) => setScWordRight(e.target.value)}
+                    placeholder="ESSENCE"
+                    className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Card Title
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={scTitle}
+                    onChange={(e) => setScTitle(e.target.value)}
+                    className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white focus:border-[#DFC58B] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Arabic Caption
+                  </label>
+                  <input
+                    type="text"
+                    value={scArabic}
+                    onChange={(e) => setScArabic(e.target.value)}
+                    className="font-arabic h-10 w-full border border-white/18 bg-[#050B18] px-3 text-sm text-white focus:border-[#DFC58B] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Volume Label
+                  </label>
+                  <input
+                    type="text"
+                    value={scSizeLabel}
+                    onChange={(e) => setScSizeLabel(e.target.value)}
+                    placeholder="100 ml"
+                    className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white focus:border-[#DFC58B] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Price Display
+                  </label>
+                  <input
+                    type="text"
+                    value={scPriceLabel}
+                    onChange={(e) => setScPriceLabel(e.target.value)}
+                    placeholder="2,200 ETB"
+                    className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white focus:border-[#DFC58B] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                    Add to Bag Product
+                  </label>
+                  <select
+                    value={scProductId}
+                    onChange={(e) => setScProductId(e.target.value)}
+                    className="h-10 w-full border border-white/18 bg-[#050B18] px-2 text-xs text-white focus:border-[#DFC58B] focus:outline-none"
+                  >
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                  Card Subtitle (internal label)
+                </label>
+                <input
+                  type="text"
+                  value={scSubtitle}
+                  onChange={(e) => setScSubtitle(e.target.value)}
+                  className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white focus:border-[#DFC58B] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] tracking-[0.12em] text-slate-400">
+                  Description Text
+                </label>
+                <textarea
+                  rows={3}
+                  value={scDescription}
+                  onChange={(e) => setScDescription(e.target.value)}
+                  className="w-full border border-white/18 bg-[#050B18] p-3 text-xs leading-relaxed text-white focus:border-[#DFC58B] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="submit"
+                  className="h-10 flex-1 bg-[#F5F0E6] text-xs font-semibold tracking-[0.14em] text-[#050B18] transition-colors hover:bg-[#DFC58B]"
+                >
+                  SAVE STAGE 0{currentStage.index}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetShowcaseStage}
+                  className="h-10 border border-white/18 px-4 text-xs tracking-[0.12em] text-slate-300 hover:border-white hover:text-white"
+                >
+                  RESET
+                </button>
+              </div>
+            </form>
+
+            {/* Live Visual Preview */}
+            <div className="space-y-4 lg:col-span-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-2xl text-[#F5F0E6]">
+                  Live Stage Preview
+                </h2>
+                <span className="text-xs text-slate-400">
+                  Stage 0{currentStage.index} of 0{showcaseChapters.length}
+                </span>
+              </div>
+
+              <div
+                className="relative flex min-h-[410px] flex-col justify-between overflow-hidden border border-white/14 p-6"
+                style={{
+                  background: `radial-gradient(ellipse 68% 66% at 50% 42%, ${currentStage.spotGlow} 0%, transparent 58%), radial-gradient(circle at 50% 42%, ${currentStage.bgCenter} 0%, ${currentStage.bgEdge} 86%)`,
+                }}
+              >
+                <div className="flex flex-1 items-center justify-center py-8">
+                  <div className="flex w-full items-center justify-center gap-6 sm:gap-10">
+                    <span
+                      className="font-display truncate text-right text-3xl font-semibold tracking-[0.08em] sm:text-5xl"
+                      style={{ color: currentStage.textColor }}
+                    >
+                      {scWordLeft || 'WORD'}
+                    </span>
+                    <div
+                      className="h-28 w-14 shrink-0 border border-white/30 bg-white/10 backdrop-blur-sm"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="font-display truncate text-left text-3xl font-semibold tracking-[0.08em] sm:text-5xl"
+                      style={{ color: currentStage.textColor }}
+                    >
+                      {scWordRight || 'WORD'}
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  className={`w-full max-w-md border p-4 backdrop-blur-xl ${
+                    currentStage.isLightBackdrop
+                      ? 'border-[#0B1324]/18 bg-[#F8F6F1]/86 text-[#0B1324]'
+                      : 'border-white/18 bg-[#070E20]/80 text-[#F5F0E6]'
+                  }`}
+                >
+                  <div className="flex items-stretch gap-4">
+                    <div
+                      className={`flex w-[72px] shrink-0 flex-col justify-between border-r pr-3 text-[11px] tabular-nums ${
+                        currentStage.isLightBackdrop
+                          ? 'border-[#0B1324]/15'
+                          : 'border-white/15'
+                      }`}
+                    >
+                      <div>
+                        <p className="opacity-55">Volume</p>
+                        <p className="font-semibold">{scSizeLabel || '—'}</p>
+                      </div>
+                      <div className="mt-2">
+                        <p className="opacity-55">Stage</p>
+                        <p className="font-semibold">
+                          0{currentStage.index} / 0{showcaseChapters.length}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="font-display truncate text-xl font-medium">
+                          {scTitle || 'Title'}
+                        </h3>
+                        <span
+                          className="font-arabic shrink-0 text-sm"
+                          style={{ color: currentStage.accentColor }}
+                        >
+                          {scArabic}
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs opacity-75">
+                        {scDescription}
+                      </p>
+                      <div className="mt-3 flex items-center justify-between text-xs font-semibold tabular-nums">
+                        <span
+                          className={`px-3 py-1 text-[10px] tracking-[0.08em] ${
+                            currentStage.isLightBackdrop
+                              ? 'bg-[#0B1324] text-[#F5F0E6]'
+                              : 'bg-[#F5F0E6] text-[#050B18]'
+                          }`}
+                        >
+                          Add to Bag
+                        </span>
+                        <span>{scPriceLabel}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400">
+                Edits appear immediately on the storefront&apos;s live 3D stage and
+                sync to GitHub <code className="text-[#DFC58B]">data.json</code>{' '}
+                when connected.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* GITHUB SYNC TAB */}
         {activeTab === 'github' && (
@@ -940,15 +1340,27 @@ export function AdminConsoleView({
               onSubmit={handleSaveAnn}
               className="space-y-4 border border-white/12 bg-[#070E20] p-6 lg:col-span-5"
             >
-              <h2 className="font-display border-b border-white/12 pb-3 text-2xl text-[#F5F0E6]">
-                {editingAnnId ? 'Edit Announcement' : 'Add Announcement'}
-              </h2>
+              <div className="flex items-center justify-between border-b border-white/12 pb-3">
+                <h2 className="font-display text-2xl text-[#F5F0E6]">
+                  {editingAnnId ? 'Edit Announcement' : 'Add Announcement'}
+                </h2>
+                {editingAnnId && (
+                  <button
+                    type="button"
+                    onClick={resetAnnForm}
+                    className="text-xs text-[#DFC58B] underline underline-offset-4"
+                  >
+                    New Story
+                  </button>
+                )}
+              </div>
+
               <input
                 type="text"
                 required
                 value={aTitle}
                 onChange={(e) => setATitle(e.target.value)}
-                placeholder="Title (e.g. VALÈA Launch at Bole)"
+                placeholder="Headline (e.g. VALÈA Launch at Bole)"
                 className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-3">
@@ -971,19 +1383,71 @@ export function AdminConsoleView({
                   className="h-10 border border-white/18 bg-[#050B18] px-3 text-xs text-white focus:border-[#DFC58B] focus:outline-none"
                 />
               </div>
+
+              {/* Google Drive Image URL & Live Preview */}
+              <div className="space-y-2 border border-white/10 bg-[#050B18]/60 p-3">
+                <label className="block text-[11px] tracking-[0.12em] text-slate-300">
+                  Announcement Photo (Google Drive Share Link or Image URL)
+                </label>
+                <input
+                  type="text"
+                  value={aImageUrl}
+                  onChange={(e) => {
+                    setAImageUrl(e.target.value);
+                    setAImageFailed(false);
+                  }}
+                  placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+                  className="h-10 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
+                />
+                {annIsDrive && (
+                  <p className="text-[11px] text-[#DFC58B]">
+                    Google Drive link detected — auto-converted for high-res
+                    display. Make sure file sharing is set to &quot;Anyone with
+                    the link&quot;.
+                  </p>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={aIsUploading}
+                  onChange={handleAnnImageFileChange}
+                  className="block w-full text-[11px] text-slate-300 file:mr-3 file:h-9 file:cursor-pointer file:border file:border-white/20 file:bg-[#070E20] file:px-3 file:text-[10px] file:tracking-[0.14em] file:text-[#F5F0E6]"
+                />
+                {aUploadStatus && (
+                  <p className="text-[11px] text-[#DFC58B]">{aUploadStatus}</p>
+                )}
+                {annPreviewImg && !aImageFailed && (
+                  <div className="relative mt-2 aspect-[16/9] w-full overflow-hidden border border-white/12 bg-[#060C1B]">
+                    <img
+                      src={annPreviewImg}
+                      alt="Announcement preview"
+                      referrerPolicy="no-referrer"
+                      onError={() => setAImageFailed(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                {annPreviewImg && aImageFailed && (
+                  <p className="border border-amber-400/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
+                    Could not load this image preview. On Google Drive, click
+                    Share → General access → Anyone with the link (Viewer).
+                  </p>
+                )}
+              </div>
+
               <textarea
-                rows={3}
+                rows={4}
                 value={aMessage}
                 onChange={(e) => setAMessage(e.target.value)}
-                placeholder="Short message displayed in top banner..."
-                className="w-full border border-white/18 bg-[#050B18] p-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
+                placeholder="Write the announcement story displayed in the editorial card and reader modal..."
+                className="w-full border border-white/18 bg-[#050B18] p-3 text-xs leading-relaxed text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
                   type="text"
                   value={aCtaLabel}
                   onChange={(e) => setACtaLabel(e.target.value)}
-                  placeholder="CTA Label (optional)"
+                  placeholder="CTA Label (e.g. Shop Now)"
                   className="h-10 border border-white/18 bg-[#050B18] px-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
                 />
                 <input
@@ -994,7 +1458,16 @@ export function AdminConsoleView({
                   className="h-10 border border-white/18 bg-[#050B18] px-3 text-xs text-white placeholder-slate-500 focus:border-[#DFC58B] focus:outline-none"
                 />
               </div>
-              <div className="flex flex-wrap gap-5 text-xs text-slate-300">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-300">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={aFeatured}
+                    onChange={(e) => setAFeatured(e.target.checked)}
+                    className="h-4 w-4 accent-[#DFC58B]"
+                  />
+                  <span>Featured Lead Story</span>
+                </label>
                 <label className="flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
@@ -1002,7 +1475,7 @@ export function AdminConsoleView({
                     onChange={(e) => setAShowBanner(e.target.checked)}
                     className="h-4 w-4 accent-[#DFC58B]"
                   />
-                  <span>Show in Top Banner</span>
+                  <span>Top Banner</span>
                 </label>
                 <label className="flex cursor-pointer items-center gap-2">
                   <input
@@ -1019,7 +1492,7 @@ export function AdminConsoleView({
                   type="submit"
                   className="h-10 flex-1 bg-[#F5F0E6] text-xs font-semibold tracking-[0.14em] text-[#050B18] hover:bg-[#DFC58B]"
                 >
-                  {editingAnnId ? 'UPDATE' : 'SAVE ANNOUNCEMENT'}
+                  {editingAnnId ? 'UPDATE STORY' : 'PUBLISH ANNOUNCEMENT'}
                 </button>
                 <button
                   type="button"
@@ -1033,181 +1506,72 @@ export function AdminConsoleView({
 
             <div className="space-y-3 lg:col-span-7">
               <h2 className="font-display text-2xl text-[#F5F0E6]">
-                Announcements
+                Announcements &amp; Releases
               </h2>
               {announcements.length === 0 ? (
                 <p className="border border-white/12 bg-[#070E20] p-6 text-xs text-slate-400">
-                  No announcements yet. Add one to display a live banner above the storefront.
+                  No announcements yet. Add a story with a Google Drive photo to
+                  display the editorial journal section on your storefront.
                 </p>
               ) : (
-                announcements.map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex items-start justify-between gap-4 border border-white/12 bg-[#070E20] p-4"
-                  >
-                    <div>
-                      <p className="text-[10px] tracking-[0.18em] text-[#DFC58B]">
-                        {a.category} · {a.date}
-                        {a.showInBanner && a.published ? ' · LIVE IN BANNER' : ''}
-                      </p>
-                      <h3 className="mt-1 font-display text-xl text-[#F5F0E6]">
-                        {a.title}
-                      </h3>
-                      {a.message && (
-                        <p className="mt-1 text-xs text-slate-400">{a.message}</p>
+                announcements.map((a) => {
+                  const thumb = normalizeImageUrl(a.imageUrl);
+                  return (
+                    <div
+                      key={a.id}
+                      className="flex items-start gap-4 border border-white/12 bg-[#070E20] p-4"
+                    >
+                      {thumb && (
+                        <div className="h-20 w-28 shrink-0 overflow-hidden border border-white/12 bg-[#060C1B]">
+                          <img
+                            src={thumb}
+                            alt={a.title}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
                       )}
-                      {a.imageUrl && (
-                        <img
-                          src={normalizeImageUrl(a.imageUrl)}
-                          alt={a.title}
-                          className="mt-2 h-24 w-40 border border-white/15 object-cover"
-                        />
-                      )}
-                      {a.ctaLabel && a.ctaLink && (
-                        <p className="mt-1 text-[11px] text-[#DFC58B]">
-                          CTA: {a.ctaLabel} → {a.ctaLink}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] tracking-[0.16em] text-[#DFC58B]">
+                          {a.category} · {a.date}
+                          {a.featured ? ' · FEATURED' : ''}
+                          {a.showInBanner && a.published ? ' · BANNER' : ''}
+                          {!a.published ? ' · DRAFT' : ''}
                         </p>
-                      )}
+                        <h3 className="mt-1 truncate font-display text-xl text-[#F5F0E6]">
+                          {a.title}
+                        </h3>
+                        {a.message && (
+                          <p className="mt-1 line-clamp-2 text-xs text-slate-400">
+                            {a.message}
+                          </p>
+                        )}
+                        {a.ctaLabel && a.ctaLink && (
+                          <p className="mt-1 text-[11px] text-[#DFC58B]">
+                            CTA: {a.ctaLabel} → {a.ctaLink}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEditAnn(a)}
+                          className="h-8 border border-white/20 px-3 text-[11px] text-slate-200 hover:border-[#DFC58B]"
+                        >
+                          EDIT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAnn(a.id)}
+                          className="flex h-8 w-8 items-center justify-center border border-white/15 text-slate-400 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleEditAnn(a)}
-                        className="h-8 border border-white/20 px-3 text-[11px] text-slate-200 hover:border-[#DFC58B]"
-                      >
-                        EDIT
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteAnn(a.id)}
-                        className="flex h-8 w-8 items-center justify-center border border-white/15 text-slate-400 hover:text-rose-300"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
-            </div>
-          </div>
-        )}
-
-        {/* SHOWCASE TEXT TAB */}
-        {activeTab === 'showcase' && (
-          <div className="mt-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-white/12 bg-[#070E20] p-5">
-              <div>
-                <h2 className="font-display text-3xl text-[#F5F0E6]">
-                  Scroll Showcase Copy
-                </h2>
-                <p className="mt-1 text-xs text-slate-400">
-                  Edit the words, titles, prices, and notes shown beside the 3D bottle. Changes sync with GitHub.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  onUpdateShowcaseOverrides({});
-                  flashNotice('Showcase overrides reset to defaults.');
-                }}
-                className="border border-white/20 px-4 py-2 text-xs tracking-[0.14em] text-slate-200 hover:bg-white/10"
-              >
-                Reset All Chapters
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {SCROLL_CHAPTERS.map((ch) => {
-                const ov = showcaseOverrides[ch.id] || {};
-                const updateField = (field: keyof ScrollShowcaseOverride, value: string) => {
-                  const nextFieldValue =
-                    field === 'notes'
-                      ? value.split(',').map((s) => s.trim()).filter(Boolean)
-                      : value;
-                  onUpdateShowcaseOverrides({
-                    ...showcaseOverrides,
-                    [ch.id]: {
-                      ...ov,
-                      [field]: nextFieldValue,
-                    },
-                  });
-                };
-                return (
-                  <div
-                    key={ch.id}
-                    className="space-y-3 border border-white/12 bg-[#070E20] p-5"
-                  >
-                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                      <span className="text-xs font-semibold tracking-[0.16em] text-[#DFC58B]">
-                        Chapter {ch.index}: {ch.id}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        value={ov.wordLeft ?? ch.wordLeft}
-                        onChange={(e) => updateField('wordLeft', e.target.value)}
-                        placeholder="Left Giant Word"
-                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                      />
-                      <input
-                        type="text"
-                        value={ov.wordRight ?? ch.wordRight}
-                        onChange={(e) => updateField('wordRight', e.target.value)}
-                        placeholder="Right Giant Word"
-                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        value={ov.cardTitle ?? ch.cardTitle}
-                        onChange={(e) => updateField('cardTitle', e.target.value)}
-                        placeholder="Card Title"
-                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                      />
-                      <input
-                        type="text"
-                        dir="rtl"
-                        value={ov.arabic ?? ch.arabic}
-                        onChange={(e) => updateField('arabic', e.target.value)}
-                        placeholder="Arabic Label"
-                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        value={ov.cardSubtitle ?? ch.cardSubtitle}
-                        onChange={(e) => updateField('cardSubtitle', e.target.value)}
-                        placeholder="Subtitle"
-                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                      />
-                      <input
-                        type="text"
-                        value={ov.priceLabel ?? ch.priceLabel}
-                        onChange={(e) => updateField('priceLabel', e.target.value)}
-                        placeholder="Price Label"
-                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                      />
-                    </div>
-                    <textarea
-                      rows={2}
-                      value={ov.cardDescription ?? ch.cardDescription}
-                      onChange={(e) => updateField('cardDescription', e.target.value)}
-                      placeholder="Card Description"
-                      className="w-full border border-white/18 bg-[#050B18] p-2.5 text-xs text-white"
-                    />
-                    <input
-                      type="text"
-                      value={(ov.notes ?? ch.notes).join(', ')}
-                      onChange={(e) => updateField('notes', e.target.value)}
-                      placeholder="Notes (comma-separated)"
-                      className="h-9 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white"
-                    />
-                  </div>
-                );
-              })}
             </div>
           </div>
         )}

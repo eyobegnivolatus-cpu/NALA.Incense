@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, ShoppingBag, X } from 'lucide-react';
 import { AdminConsoleView } from './components/AdminConsoleView';
 import { AdminGateModal } from './components/AdminGateModal';
+import { AnnouncementsSection } from './components/AnnouncementsSection';
 import { BagDrawer, BagItem } from './components/BagDrawer';
 import { ProductVisual } from './components/ProductVisual';
 import { ScrollShowcaseHero } from './components/ScrollShowcaseHero';
@@ -13,16 +14,16 @@ import {
   NalaSettings,
   ProductCategory,
   RITUAL_METHODS,
+  SCROLL_CHAPTERS,
   ScrollChapter,
 } from './data/nalaCatalog';
 import {
   GitHubConfig,
   GitHubStorePayload,
-  ScrollShowcaseOverride,
   downloadDataJson,
   fetchPublicRawData,
   loadGitHubConfig,
-  normalizeImageUrl,
+  normalizeShowcaseChapters,
   pullStoreDataFromGitHub,
   pushStoreDataToGitHub,
   saveGitHubConfig,
@@ -32,6 +33,7 @@ import {
 const STORAGE_PRODUCTS = 'nala_store_products_v2';
 const STORAGE_ANNOUNCEMENTS = 'nala_store_announcements_v2';
 const STORAGE_SETTINGS = 'nala_store_settings_v2';
+const STORAGE_SHOWCASE = 'nala_store_showcase_v1';
 const SESSION_ADMIN_KEY = 'nala_admin_unlocked';
 
 const BRAND_TAP_THRESHOLD = 5;
@@ -86,12 +88,16 @@ export default function App() {
   const [announcements, setAnnouncements] = useState<NalaAnnouncement[]>(() =>
     readJsonStorage<NalaAnnouncement[]>(STORAGE_ANNOUNCEMENTS, []),
   );
-  const [settings, setSettings] = useState<NalaSettings>(() =>
-    readJsonStorage<NalaSettings>(STORAGE_SETTINGS, { ...NALA_SETTINGS }),
+  const [settings, setSettings] = useState<NalaSettings>(() => ({
+    ...NALA_SETTINGS,
+    ...readJsonStorage<Partial<NalaSettings>>(STORAGE_SETTINGS, {}),
+  }));
+  const [showcaseChapters, setShowcaseChapters] = useState<ScrollChapter[]>(() =>
+    normalizeShowcaseChapters(
+      readJsonStorage<ScrollChapter[] | null>(STORAGE_SHOWCASE, null),
+    ),
   );
-  const [showcaseOverrides, setShowcaseOverrides] = useState<
-    Record<string, ScrollShowcaseOverride>
-  >({});
+  const [dismissedBannerId, setDismissedBannerId] = useState<string | null>(null);
 
   // GitHub Sync state
   const [ghConfig, setGhConfig] = useState<GitHubConfig>(() => loadGitHubConfig());
@@ -116,7 +122,7 @@ export default function App() {
     settings,
     announcements,
     products,
-    scrollShowcaseOverrides: showcaseOverrides,
+    showcaseChapters,
   });
   const ghConfigRef = useRef<GitHubConfig>(ghConfig);
   const isDirtyRef = useRef(isDirty);
@@ -129,9 +135,9 @@ export default function App() {
       settings,
       announcements,
       products,
-      scrollShowcaseOverrides: showcaseOverrides,
+      showcaseChapters,
     };
-  }, [settings, announcements, products, showcaseOverrides]);
+  }, [settings, announcements, products, showcaseChapters]);
 
   useEffect(() => {
     ghConfigRef.current = ghConfig;
@@ -140,17 +146,6 @@ export default function App() {
   useEffect(() => {
     isDirtyRef.current = isDirty;
   }, [isDirty]);
-
-  useEffect(() => {
-    return () => {
-      if (autoSyncTimerRef.current !== null) {
-        window.clearTimeout(autoSyncTimerRef.current);
-      }
-      if (tapTimerRef.current !== null) {
-        window.clearTimeout(tapTimerRef.current);
-      }
-    };
-  }, []);
 
   // Persist local cache
   useEffect(() => {
@@ -176,6 +171,14 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [settings]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_SHOWCASE, JSON.stringify(showcaseChapters));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [showcaseChapters]);
 
   const openAdmin = useCallback(() => {
     if (adminUnlocked) {
@@ -235,8 +238,8 @@ export default function App() {
       setProducts(remote.products);
       setAnnouncements(remote.announcements);
       setSettings(remote.settings);
-      if (remote.scrollShowcaseOverrides && typeof remote.scrollShowcaseOverrides === 'object') {
-        setShowcaseOverrides(remote.scrollShowcaseOverrides);
+      if (remote.showcaseChapters) {
+        setShowcaseChapters(remote.showcaseChapters);
       }
       setIsConnected(true);
     });
@@ -250,36 +253,39 @@ export default function App() {
     setGhConfig(next);
   }, []);
 
-  const handlePullGitHub = useCallback(async (overrideConfig?: GitHubConfig) => {
-    const cfg = overrideConfig ?? ghConfigRef.current;
-    setIsPulling(true);
-    setSyncMessage('Pulling latest data.json from GitHub...');
-    try {
-      const { payload, sha } = await pullStoreDataFromGitHub(cfg);
-      setProducts(payload.products);
-      setAnnouncements(payload.announcements);
-      setSettings(payload.settings);
-      if (payload.scrollShowcaseOverrides && typeof payload.scrollShowcaseOverrides === 'object') {
-        setShowcaseOverrides(payload.scrollShowcaseOverrides);
+  const handlePullGitHub = useCallback(
+    async (overrideConfig?: GitHubConfig) => {
+      const cfg = overrideConfig ?? ghConfigRef.current;
+      setIsPulling(true);
+      setSyncMessage('Pulling latest data.json from GitHub...');
+      try {
+        const { payload, sha } = await pullStoreDataFromGitHub(cfg);
+        setProducts(payload.products);
+        setAnnouncements(payload.announcements);
+        setSettings(payload.settings);
+        if (payload.showcaseChapters) {
+          setShowcaseChapters(payload.showcaseChapters);
+        }
+        const updated: GitHubConfig = {
+          ...cfg,
+          sha,
+          lastSynced: new Date().toLocaleString(),
+        };
+        saveGitHubConfig(updated);
+        setGhConfig(updated);
+        setIsConnected(true);
+        setIsDirty(false);
+        setSyncMessage(`Connected and pulled ${payload.products.length} products from GitHub.`);
+      } catch (err) {
+        setSyncMessage(
+          `Pull failed: ${err instanceof Error ? err.message : 'Unable to connect to GitHub.'}`,
+        );
+      } finally {
+        setIsPulling(false);
       }
-      const updated: GitHubConfig = {
-        ...cfg,
-        sha,
-        lastSynced: new Date().toLocaleString(),
-      };
-      saveGitHubConfig(updated);
-      setGhConfig(updated);
-      setIsConnected(true);
-      setIsDirty(false);
-      setSyncMessage(`Connected and pulled ${payload.products.length} products from GitHub.`);
-    } catch (err) {
-      setSyncMessage(
-        `Pull failed: ${err instanceof Error ? err.message : 'Unable to connect to GitHub.'}`,
-      );
-    } finally {
-      setIsPulling(false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   const handlePushGitHub = useCallback(async (overrideConfig?: GitHubConfig) => {
     const cfg = overrideConfig ?? ghConfigRef.current;
@@ -360,15 +366,9 @@ export default function App() {
     [scheduleAutoSync],
   );
 
-  const handleUpdateShowcaseDescription = useCallback(
-    (chapterId: string, cardDescription: string) => {
-      setShowcaseOverrides((prev) => ({
-        ...prev,
-        [chapterId]: {
-          ...prev[chapterId],
-          cardDescription,
-        },
-      }));
+  const handleAdminUpdateShowcaseChapters = useCallback(
+    (next: ScrollChapter[]) => {
+      setShowcaseChapters(next);
       scheduleAutoSync();
     },
     [scheduleAutoSync],
@@ -378,12 +378,12 @@ export default function App() {
     setProducts(NALA_PRODUCTS);
     setAnnouncements([]);
     setSettings({ ...NALA_SETTINGS });
-    setShowcaseOverrides({});
+    setShowcaseChapters(SCROLL_CHAPTERS.map((c) => ({ ...c, notes: [...c.notes] })));
     scheduleAutoSync();
   }, [scheduleAutoSync]);
 
   const handleUploadImage = useCallback(
-    async (file: File, folder: 'products' | 'slides') => {
+    async (file: File, folder: 'products' | 'slides' | 'announcements') => {
       return uploadImageToGitHub(ghConfigRef.current, file, folder);
     },
     [],
@@ -399,9 +399,17 @@ export default function App() {
     return products.filter((p) => p.category === activeCategory);
   }, [activeCategory, products]);
 
-  const liveBanner = useMemo(
-    () => announcements.find((a) => a.published && a.showInBanner) ?? null,
+  const hasPublishedAnnouncements = useMemo(
+    () => announcements.some((a) => a.published),
     [announcements],
+  );
+
+  const liveBanner = useMemo(
+    () =>
+      announcements.find(
+        (a) => a.published && a.showInBanner && a.id !== dismissedBannerId,
+      ) ?? null,
+    [announcements, dismissedBannerId],
   );
 
   const safeBannerHref = getSafeHref(liveBanner?.ctaLink);
@@ -442,7 +450,6 @@ export default function App() {
 
   const addProductToBag = (product: NalaProduct, variantIndex = 0) => {
     const variant = product.variants[variantIndex] || product.variants[0];
-    if (!variant) return;
     const key = `${product.id}::${variant.label}`;
     setBagItems((prev) => {
       const existing = prev.find((i) => i.key === key);
@@ -494,8 +501,7 @@ export default function App() {
         products={products}
         announcements={announcements}
         settings={settings}
-        showcaseOverrides={showcaseOverrides}
-        onUpdateShowcaseDescription={handleUpdateShowcaseDescription}
+        showcaseChapters={showcaseChapters}
         ghConfig={ghConfig}
         isConnected={isConnected}
         isDirty={isDirty}
@@ -505,6 +511,7 @@ export default function App() {
         onUpdateProducts={handleAdminUpdateProducts}
         onUpdateAnnouncements={handleAdminUpdateAnnouncements}
         onUpdateSettings={handleAdminUpdateSettings}
+        onUpdateShowcaseChapters={handleAdminUpdateShowcaseChapters}
         onResetDefaults={handleResetDefaults}
         onSaveGhConfig={handleSaveGhConfig}
         onPullGitHub={handlePullGitHub}
@@ -552,6 +559,14 @@ export default function App() {
           >
             Showcase
           </a>
+          {hasPublishedAnnouncements && (
+            <a
+              href="#announcements"
+              className="shrink-0 whitespace-nowrap text-xs font-medium tracking-[0.12em] text-slate-300 transition-colors hover:text-[#F5F0E6]"
+            >
+              Journal
+            </a>
+          )}
           <a
             href="#collection"
             className="shrink-0 whitespace-nowrap text-xs font-medium tracking-[0.12em] text-slate-300 transition-colors hover:text-[#F5F0E6]"
@@ -578,45 +593,55 @@ export default function App() {
         </div>
       </header>
 
-      {/* Live Announcement Banner managed from Admin Console */}
+      {/* Slim Dismissible Live Announcement Banner */}
       {liveBanner && (
-        <div className="fixed inset-x-0 top-16 z-30 flex items-center justify-center gap-3 border-b border-[#DFC58B]/30 bg-[#0B183E]/92 px-4 py-2 text-center text-xs text-[#F5F0E6] backdrop-blur-md">
-          {liveBanner.imageUrl && (
-            <img
-              src={normalizeImageUrl(liveBanner.imageUrl)}
-              alt={liveBanner.title}
-              className="h-7 w-7 shrink-0 rounded-sm border border-white/15 object-cover"
-            />
-          )}
-          <div className="truncate">
+        <div className="fixed inset-x-0 top-16 z-30 flex h-9 items-center justify-center gap-3 border-b border-[#DFC58B]/28 bg-[#0B183E]/94 px-10 text-xs text-[#F5F0E6] backdrop-blur-md">
+          <a
+            href={hasPublishedAnnouncements ? '#announcements' : '#collection'}
+            className="truncate text-center hover:text-[#DFC58B]"
+          >
             <span className="mr-2 text-[10px] font-semibold tracking-[0.18em] text-[#DFC58B]">
               {liveBanner.category}
             </span>
             <span className="font-medium">{liveBanner.title}</span>
             {liveBanner.message && (
-              <span className="ml-2 hidden text-slate-300 sm:inline">
+              <span className="ml-2 hidden text-slate-300 md:inline">
                 — {liveBanner.message}
               </span>
             )}
-          </div>
+          </a>
           {liveBanner.ctaLabel && safeBannerHref && (
             <a
               href={safeBannerHref}
               target={safeBannerHref.startsWith('http') ? '_blank' : undefined}
               rel={safeBannerHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-              className="shrink-0 font-semibold text-[#DFC58B] underline underline-offset-4 hover:text-white"
+              className="hidden shrink-0 font-semibold text-[#DFC58B] underline underline-offset-4 hover:text-white sm:inline"
             >
               {liveBanner.ctaLabel}
             </a>
           )}
+          <button
+            type="button"
+            onClick={() => setDismissedBannerId(liveBanner.id)}
+            aria-label="Dismiss announcement banner"
+            className="absolute right-3 flex h-6 w-6 items-center justify-center text-slate-300 transition-colors hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
-      {/* SECTION 1: Interactive 3D Scroll Showcase Stage */}
+      {/* SECTION 1: Interactive Dior-Grade 3D VALÈA Scroll Showcase Stage */}
       <main>
         <ScrollShowcaseHero
+          chapters={showcaseChapters}
           onAddChapterToBag={handleAddChapterToBag}
-          showcaseOverrides={showcaseOverrides}
+        />
+
+        {/* Editorial Announcements & Releases (visible whenever published announcements exist) */}
+        <AnnouncementsSection
+          announcements={announcements}
+          settings={settings}
         />
 
         {/* SECTION 2: Featured Apothecary Collection */}
@@ -685,60 +710,63 @@ export default function App() {
                         </div>
 
                         <div className="mt-2 flex items-baseline justify-between gap-3">
-                          <h3 className="font-display text-2xl font-medium text-[#F5F0E6]">
+                          <h3 className="font-display text-2xl font-medium leading-tight text-[#F5F0E6]">
                             {product.name}
                           </h3>
-                          {product.arabic && (
-                            <span className="font-arabic text-lg text-[#DFC58B]">
-                              {product.arabic}
-                            </span>
-                          )}
+                          <span className="font-arabic shrink-0 text-lg text-[#DFC58B]">
+                            {product.arabic}
+                          </span>
                         </div>
 
-                        {product.description && (
-                          <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
-                            {product.description}
-                          </p>
-                        )}
+                        <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                          {product.description}
+                        </p>
 
+                        <p className="mt-3 text-xs text-slate-400">
+                          {product.notes.join(' · ')}
+                        </p>
+                      </div>
+
+                      <div className="mt-6 space-y-3 border-t border-white/10 pt-4">
                         {product.variants.length > 1 && (
-                          <div className="mt-4 flex flex-wrap gap-1.5">
-                            {product.variants.map((variant, idx) => (
+                          <div className="flex border border-white/15">
+                            {product.variants.map((v, vIdx) => (
                               <button
-                                key={variant.label}
+                                key={v.label}
                                 type="button"
                                 onClick={() =>
                                   setVariantMap((prev) => ({
                                     ...prev,
-                                    [product.id]: idx,
+                                    [product.id]: vIdx,
                                   }))
                                 }
-                                className={`border px-2.5 py-1 text-[11px] transition-colors ${
-                                  idx === selectedIdx
-                                    ? 'border-[#DFC58B] bg-[#DFC58B]/15 text-[#F5F0E6]'
-                                    : 'border-white/12 text-slate-400 hover:border-white/30 hover:text-slate-200'
+                                className={`h-8 flex-1 text-[11px] font-medium transition-colors ${
+                                  vIdx > 0 ? 'border-l border-white/15' : ''
+                                } ${
+                                  selectedIdx === vIdx
+                                    ? 'bg-[#16264E] text-[#F5F0E6]'
+                                    : 'text-slate-400 hover:text-white'
                                 }`}
                               >
-                                {variant.label}
+                                {v.label}
                               </button>
                             ))}
                           </div>
                         )}
-                      </div>
 
-                      <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
-                        <span className="font-mono text-sm text-[#F5F0E6] tabular-nums">
-                          {activeVariant
-                            ? `${activeVariant.price} ${settings.currency || 'ETB'}`
-                            : ''}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => addProductToBag(product, selectedIdx)}
-                          className="bg-[#F5F0E6] px-4 py-2 text-xs font-semibold tracking-[0.08em] text-[#050B18] transition-colors hover:bg-[#DFC58B]"
-                        >
-                          Add to Bag
-                        </button>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-base font-semibold text-[#F5F0E6] tabular-nums">
+                            {activeVariant.price.toLocaleString()} ETB
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addProductToBag(product, selectedIdx)}
+                            className="flex h-9 items-center gap-2 whitespace-nowrap bg-[#F5F0E6] px-4 text-xs font-semibold tracking-[0.08em] text-[#050B18] transition-colors hover:bg-[#DFC58B]"
+                          >
+                            <ShoppingBag className="h-3.5 w-3.5" />
+                            <span>Add to Bag</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -748,38 +776,49 @@ export default function App() {
           </div>
         </section>
 
-        {/* SECTION 3: Ritual Guide */}
+        {/* SECTION 3: Ritual & Craft */}
         <section
           id="ritual"
-          className="relative border-t border-white/12 bg-[#060D1E] px-5 py-20 sm:px-8 sm:py-24"
+          className="border-t border-white/12 bg-[#070E20] px-5 py-20 sm:px-8 sm:py-28"
         >
           <div className="mx-auto max-w-[1240px]">
-            <div className="border-b border-white/12 pb-6">
-              <p className="text-xs tracking-[0.18em] text-[#DFC58B]">
-                Evening Preparation
+            <div className="flex flex-col justify-between gap-6 border-b border-white/12 pb-8 md:flex-row md:items-end">
+              <div>
+                <p className="text-xs tracking-[0.18em] text-[#DFC58B]">
+                  Ritual &amp; Craft
+                </p>
+                <h2 className="font-display mt-2 text-4xl font-medium text-[#F5F0E6] sm:text-5xl">
+                  Three Methods of Diffusion
+                </h2>
+              </div>
+              <p className="font-arabic text-2xl text-[#F5F0E6]">
+                {settings.tagline}
               </p>
-              <h2 className="font-display mt-2 text-4xl font-medium text-[#F5F0E6]">
-                The Ritual
-              </h2>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {RITUAL_METHODS.map((method, index) => (
+            <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-3">
+              {RITUAL_METHODS.map((step) => (
                 <div
-                  key={method.id ?? method.title ?? index}
-                  className="border border-white/12 bg-[#071024] p-6"
+                  key={step.index}
+                  className="flex flex-col justify-between border border-white/12 bg-[#050B18] p-8"
                 >
-                  <span className="font-mono text-xs text-[#DFC58B]">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="font-display mt-2 text-2xl text-[#F5F0E6]">
-                    {method.title}
-                  </h3>
-                  {method.description && (
-                    <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                      {method.description}
+                  <div>
+                    <div className="flex items-center justify-between border-b border-white/10 pb-3 text-xs text-slate-400">
+                      <span className="font-mono text-[#DFC58B] tabular-nums">
+                        {step.index}
+                      </span>
+                      <span>{step.mode}</span>
+                    </div>
+                    <h3 className="font-display mt-5 text-3xl font-medium text-[#F5F0E6]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                      {step.description}
                     </p>
-                  )}
+                  </div>
+                  <p className="mt-6 border-t border-white/10 pt-4 text-xs text-[#DFC58B]">
+                    Pairing: {step.pairing}
+                  </p>
                 </div>
               ))}
             </div>
@@ -787,14 +826,92 @@ export default function App() {
         </section>
       </main>
 
+      {/* SECTION 4: Minimal Architectural Footer (tap NALA 5x to unlock Admin) */}
+      <footer className="border-t border-white/12 bg-[#040812] px-5 py-14 sm:px-8">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="grid grid-cols-1 gap-8 border-b border-white/12 pb-10 md:grid-cols-3">
+            <div className="space-y-2.5">
+              <div
+                onClick={handleBrandTap}
+                className="flex cursor-pointer select-none items-baseline gap-2.5"
+              >
+                <span className="font-display text-2xl tracking-[0.2em] text-[#F5F0E6]">
+                  {settings.brand}
+                </span>
+                <span className="text-white/25">|</span>
+                <span className="font-arabic text-xl text-[#DFC58B]">
+                  {settings.arabicBrand}
+                </span>
+              </div>
+              <p className="font-arabic text-base text-slate-300">
+                {settings.tagline}
+              </p>
+              <p className="text-xs text-slate-400">{settings.location}</p>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="text-xs font-medium tracking-[0.14em] text-[#DFC58B]">
+                Explore
+              </h4>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-300">
+                <a href="#showcase" className="hover:text-white">
+                  Scroll Showcase
+                </a>
+                {hasPublishedAnnouncements && (
+                  <a href="#announcements" className="hover:text-white">
+                    Journal
+                  </a>
+                )}
+                <a href="#collection" className="hover:text-white">
+                  Collection
+                </a>
+                <a href="#ritual" className="hover:text-white">
+                  Ritual
+                </a>
+              </div>
+            </div>
+
+            <div className="space-y-3 md:text-right">
+              <h4 className="text-xs font-medium tracking-[0.14em] text-[#DFC58B]">
+                Direct Channels
+              </h4>
+              <div className="flex gap-5 text-xs text-slate-200 md:justify-end">
+                <a
+                  href={`https://www.instagram.com/${settings.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#DFC58B]"
+                >
+                  <span>@{settings.instagram}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href={`https://wa.me/${settings.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[#DFC58B]"
+                >
+                  <span>WhatsApp</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-between gap-3 pt-6 text-xs text-slate-500 sm:flex-row">
+            <span>© 2026 NALA | نالا — Mastic &amp; Incense.</span>
+            <span>{settings.location}</span>
+          </div>
+        </div>
+      </footer>
+
       <BagDrawer
         open={bagOpen}
         items={bagItems}
         settings={settings}
         onClose={() => setBagOpen(false)}
         onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onClearBag={() => setBagItems([])}
+        onRemove={handleRemoveItem}
       />
 
       <AdminGateModal

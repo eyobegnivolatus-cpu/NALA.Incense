@@ -46,6 +46,8 @@ export interface NalaAnnouncement {
   date: string;
   showInBanner: boolean;
   published: boolean;
+  featured?: boolean;
+  imageUrl?: string;
   ctaLabel?: string;
   ctaLink?: string;
   imageUrl?: string;

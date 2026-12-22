@@ -10,18 +10,8 @@ import {
 } from '../studio/valeaBottleBuilder';
 
 interface ScrollShowcaseHeroProps {
+  chapters?: ScrollChapter[];
   onAddChapterToBag: (chapter: ScrollChapter) => void;
-  showcaseOverrides?: Record<string, {
-    wordLeft?: string;
-    wordRight?: string;
-    arabic?: string;
-    cardTitle?: string;
-    cardSubtitle?: string;
-    cardDescription?: string;
-    sizeLabel?: string;
-    priceLabel?: string;
-    notes?: string[];
-  }>;
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -32,15 +22,13 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function ScrollShowcaseHero({
+  chapters = SCROLL_CHAPTERS,
   onAddChapterToBag,
-  showcaseOverrides,
 }: ScrollShowcaseHeroProps) {
-  const chapters = SCROLL_CHAPTERS.map((ch) => {
-    const ov = showcaseOverrides?.[ch.id];
-    return ov ? { ...ch, ...ov } : ch;
-  });
-  const chaptersRef = useRef(chapters);
-  chaptersRef.current = chapters;
+  const activeChapters = chapters.length > 0 ? chapters : SCROLL_CHAPTERS;
+  const chapterCountRef = useRef(activeChapters.length);
+  chapterCountRef.current = activeChapters.length;
+
   const sectionRef = useRef<HTMLElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -301,8 +289,8 @@ export function ScrollShowcaseHero({
       smoothZoom = THREE.MathUtils.damp(smoothZoom, zoomRef.current ? 1.32 : 1.0, 5.5, dt);
 
       const p = st.smoothScroll;
-      const count = chaptersRef.current.length;
-      const scaled = p * (count - 1);
+      const count = chapterCountRef.current;
+      const scaled = p * Math.max(1, count - 1);
 
       // 1. Crossfade radial studio backdrop colors & light theme
       backdropRefs.current.forEach((el, idx) => {
@@ -455,11 +443,11 @@ export function ScrollShowcaseHero({
     const el = sectionRef.current;
     if (!el) return;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-    const ratio = chapterIndex / (chaptersRef.current.length - 1);
+    const ratio = chapterIndex / Math.max(1, activeChapters.length - 1);
     window.scrollTo({ top: el.offsetTop + ratio * scrollable, behavior: 'smooth' });
   };
 
-  const chapter = chapters[activeChapterIdx];
+  const chapter = activeChapters[Math.min(activeChapterIdx, activeChapters.length - 1)];
   const isLight = Boolean(chapter.isLightBackdrop);
 
   return (
@@ -472,7 +460,7 @@ export function ScrollShowcaseHero({
       {/* Full-bleed sticky viewport stage */}
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#060A16]">
         {/* Layer 1: Crossfading studio backdrop gradients synced to chapters */}
-        {SCROLL_CHAPTERS.map((ch, idx) => (
+        {activeChapters.map((ch, idx) => (
           <div
             key={ch.id}
             ref={(el) => {
@@ -499,9 +487,9 @@ export function ScrollShowcaseHero({
           <div
             ref={trackRef}
             className="flex h-full items-center will-change-transform"
-            style={{ width: `${chaptersRef.current.length * 100}vw` }}
+            style={{ width: `${activeChapters.length * 100}vw` }}
           >
-            {SCROLL_CHAPTERS.map((ch) => (
+            {activeChapters.map((ch) => (
               <div
                 key={ch.id}
                 className="relative flex h-full w-screen shrink-0 flex-col items-center justify-center px-4 sm:px-8"
@@ -593,7 +581,7 @@ export function ScrollShowcaseHero({
                 <div className="mt-3">
                   <p className={isLight ? 'text-[#0B1324]/55' : 'text-white/50'}>Stage</p>
                   <p className="mt-0.5 font-semibold">
-                    0{chapter.index} / 0{chaptersRef.current.length}
+                    0{chapter.index} / 0{activeChapters.length}
                   </p>
                 </div>
               </div>
@@ -678,7 +666,7 @@ export function ScrollShowcaseHero({
                 )}
                 <span>{isZoomed ? '1.0× View' : 'Inspect Glass'}</span>
               </button>
-              {SCROLL_CHAPTERS.map((ch, idx) => (
+              {activeChapters.map((ch, idx) => (
                 <button
                   key={ch.id}
                   type="button"
