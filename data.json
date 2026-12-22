@@ -109,28 +109,6 @@
         }
       ],
       "visualType": "mastic-gems"
-    },
-    {
-      "id": "architectural-ceramic-mabkhara",
-      "code": "05",
-      "name": "Architectural Ceramic Mabkhara",
-      "arabic": "مبخرة سيراميك",
-      "category": "burners",
-      "subtitle": "Matte White & Navy Glaze Burner",
-      "notes": [
-        "Matte White Ceramic",
-        "Deep Navy Glaze",
-        "Steel Insert"
-      ],
-      "description": "Sculptural matte-white and deep-navy glazed ceramic burner engineered with sharp proportions and a removable brushed steel bowl.",
-      "burnGuide": "Suitable for charcoal discs with bakhoor or foil-lined indirect mastic warming.",
-      "variants": [
-        {
-          "label": "Ceramic Burner",
-          "price": 2100
-        }
-      ],
-      "visualType": "ceramic-burner"
     }
   ],
   "showcaseChapters": [
