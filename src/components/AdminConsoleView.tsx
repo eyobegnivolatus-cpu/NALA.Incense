@@ -19,12 +19,14 @@ import {
   NalaSettings,
   ProductCategory,
 } from '../data/nalaCatalog';
-import { GitHubConfig, normalizeImageUrl } from '../lib/githubSync';
+import { GitHubConfig, ScrollShowcaseOverride, normalizeImageUrl } from '../lib/githubSync';
+import { SCROLL_CHAPTERS } from '../data/nalaCatalog';
 
 interface AdminConsoleViewProps {
   products: NalaProduct[];
   announcements: NalaAnnouncement[];
   settings: NalaSettings;
+  showcaseOverrides: Record<string, ScrollShowcaseOverride>;
   ghConfig: GitHubConfig;
   isConnected: boolean;
   isDirty: boolean;
@@ -34,6 +36,7 @@ interface AdminConsoleViewProps {
   onUpdateProducts: (next: NalaProduct[]) => void;
   onUpdateAnnouncements: (next: NalaAnnouncement[]) => void;
   onUpdateSettings: (next: NalaSettings) => void;
+  onUpdateShowcaseOverrides: (next: Record<string, ScrollShowcaseOverride>) => void;
   onResetDefaults: () => void;
   onSaveGhConfig: (next: GitHubConfig) => void;
   onPullGitHub: (overrideConfig?: GitHubConfig) => Promise<void>;
@@ -47,12 +50,13 @@ interface AdminConsoleViewProps {
   onLock: () => void;
 }
 
-type AdminTab = 'github' | 'products' | 'announcements' | 'settings';
+type AdminTab = 'github' | 'products' | 'announcements' | 'showcase' | 'settings';
 
 export function AdminConsoleView({
   products,
   announcements,
   settings,
+  showcaseOverrides,
   ghConfig,
   isConnected,
   isDirty,
@@ -62,6 +66,7 @@ export function AdminConsoleView({
   onUpdateProducts,
   onUpdateAnnouncements,
   onUpdateSettings,
+  onUpdateShowcaseOverrides,
   onResetDefaults,
   onSaveGhConfig,
   onPullGitHub,
@@ -115,6 +120,7 @@ export function AdminConsoleView({
   const [aCtaLink, setACtaLink] = useState('');
   const [aShowBanner, setAShowBanner] = useState(true);
   const [aPublished, setAPublished] = useState(true);
+  const [aImageUrl, setAImageUrl] = useState('');
 
   // Settings editor state (kept in sync when GitHub pull updates props)
   const [sPhone, setSPhone] = useState(settings.phone);
@@ -306,6 +312,7 @@ export function AdminConsoleView({
     setACtaLink('');
     setAShowBanner(true);
     setAPublished(true);
+    setAImageUrl('');
   };
 
   const handleEditAnn = (a: NalaAnnouncement) => {
@@ -318,6 +325,7 @@ export function AdminConsoleView({
     setACtaLink(a.ctaLink || '');
     setAShowBanner(a.showInBanner);
     setAPublished(a.published);
+    setAImageUrl(a.imageUrl || '');
   };
 
   const handleSaveAnn = (e: React.FormEvent) => {
@@ -332,6 +340,7 @@ export function AdminConsoleView({
       ctaLink: aCtaLink.trim() || undefined,
       showInBanner: aShowBanner,
       published: aPublished,
+      imageUrl: normalizeImageUrl(aImageUrl) || undefined,
     };
     if (editingAnnId) {
       onUpdateAnnouncements(
@@ -517,6 +526,17 @@ export function AdminConsoleView({
           >
             <Package className="h-3.5 w-3.5" />
             <span>Products ({products.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('showcase')}
+            className={`flex h-11 items-center gap-2 border-l border-white/15 px-5 text-xs font-medium tracking-[0.14em] transition-colors ${
+              activeTab === 'showcase'
+                ? 'bg-[#F5F0E6] font-semibold text-[#050B18]'
+                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <span>Showcase Text</span>
           </button>
           <button
             type="button"
@@ -1036,6 +1056,13 @@ export function AdminConsoleView({
                       {a.message && (
                         <p className="mt-1 text-xs text-slate-400">{a.message}</p>
                       )}
+                      {a.imageUrl && (
+                        <img
+                          src={normalizeImageUrl(a.imageUrl)}
+                          alt={a.title}
+                          className="mt-2 h-24 w-40 border border-white/15 object-cover"
+                        />
+                      )}
                       {a.ctaLabel && a.ctaLink && (
                         <p className="mt-1 text-[11px] text-[#DFC58B]">
                           CTA: {a.ctaLabel} → {a.ctaLink}
@@ -1061,6 +1088,126 @@ export function AdminConsoleView({
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        )}
+
+        {/* SHOWCASE TEXT TAB */}
+        {activeTab === 'showcase' && (
+          <div className="mt-8 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-white/12 bg-[#070E20] p-5">
+              <div>
+                <h2 className="font-display text-3xl text-[#F5F0E6]">
+                  Scroll Showcase Copy
+                </h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  Edit the words, titles, prices, and notes shown beside the 3D bottle. Changes sync with GitHub.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateShowcaseOverrides({});
+                  flashNotice('Showcase overrides reset to defaults.');
+                }}
+                className="border border-white/20 px-4 py-2 text-xs tracking-[0.14em] text-slate-200 hover:bg-white/10"
+              >
+                Reset All Chapters
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              {SCROLL_CHAPTERS.map((ch) => {
+                const ov = showcaseOverrides[ch.id] || {};
+                const updateField = (field: keyof ScrollShowcaseOverride, value: string) => {
+                  const nextFieldValue =
+                    field === 'notes'
+                      ? value.split(',').map((s) => s.trim()).filter(Boolean)
+                      : value;
+                  onUpdateShowcaseOverrides({
+                    ...showcaseOverrides,
+                    [ch.id]: {
+                      ...ov,
+                      [field]: nextFieldValue,
+                    },
+                  });
+                };
+                return (
+                  <div
+                    key={ch.id}
+                    className="space-y-3 border border-white/12 bg-[#070E20] p-5"
+                  >
+                    <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                      <span className="text-xs font-semibold tracking-[0.16em] text-[#DFC58B]">
+                        Chapter {ch.index}: {ch.id}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={ov.wordLeft ?? ch.wordLeft}
+                        onChange={(e) => updateField('wordLeft', e.target.value)}
+                        placeholder="Left Giant Word"
+                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={ov.wordRight ?? ch.wordRight}
+                        onChange={(e) => updateField('wordRight', e.target.value)}
+                        placeholder="Right Giant Word"
+                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={ov.cardTitle ?? ch.cardTitle}
+                        onChange={(e) => updateField('cardTitle', e.target.value)}
+                        placeholder="Card Title"
+                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        dir="rtl"
+                        value={ov.arabic ?? ch.arabic}
+                        onChange={(e) => updateField('arabic', e.target.value)}
+                        placeholder="Arabic Label"
+                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        value={ov.cardSubtitle ?? ch.cardSubtitle}
+                        onChange={(e) => updateField('cardSubtitle', e.target.value)}
+                        placeholder="Subtitle"
+                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                      />
+                      <input
+                        type="text"
+                        value={ov.priceLabel ?? ch.priceLabel}
+                        onChange={(e) => updateField('priceLabel', e.target.value)}
+                        placeholder="Price Label"
+                        className="h-9 border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={ov.cardDescription ?? ch.cardDescription}
+                      onChange={(e) => updateField('cardDescription', e.target.value)}
+                      placeholder="Card Description"
+                      className="w-full border border-white/18 bg-[#050B18] p-2.5 text-xs text-white"
+                    />
+                    <input
+                      type="text"
+                      value={(ov.notes ?? ch.notes).join(', ')}
+                      onChange={(e) => updateField('notes', e.target.value)}
+                      placeholder="Notes (comma-separated)"
+                      className="h-9 w-full border border-white/18 bg-[#050B18] px-3 text-xs text-white"
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

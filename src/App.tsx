@@ -18,12 +18,14 @@ import {
 import {
   GitHubConfig,
   GitHubStorePayload,
+  ScrollShowcaseOverride,
   downloadDataJson,
   fetchPublicRawData,
   loadGitHubConfig,
   pullStoreDataFromGitHub,
   pushStoreDataToGitHub,
   saveGitHubConfig,
+  normalizeImageUrl,
   uploadImageToGitHub,
 } from './lib/githubSync';
 
@@ -84,10 +86,10 @@ export default function App() {
   const [announcements, setAnnouncements] = useState<NalaAnnouncement[]>(() =>
     readJsonStorage<NalaAnnouncement[]>(STORAGE_ANNOUNCEMENTS, []),
   );
-  const [settings, setSettings] = useState<NalaSettings>(() => ({
-    ...NALA_SETTINGS,
-    ...readJsonStorage<Partial<NalaSettings>>(STORAGE_SETTINGS, {}),
-  }));
+  const [settings, setSettings] = useState<NalaSettings>(() =>
+    readJsonStorage<NalaSettings>(STORAGE_SETTINGS, { ...NALA_SETTINGS }),
+  );
+  const [showcaseOverrides, setShowcaseOverrides] = useState<Record<string, ScrollShowcaseOverride>>({});
 
   // GitHub Sync state
   const [ghConfig, setGhConfig] = useState<GitHubConfig>(() => loadGitHubConfig());
@@ -112,6 +114,7 @@ export default function App() {
     settings,
     announcements,
     products,
+    scrollShowcaseOverrides: showcaseOverrides,
   });
   const ghConfigRef = useRef<GitHubConfig>(ghConfig);
   const isDirtyRef = useRef(isDirty);
@@ -120,8 +123,8 @@ export default function App() {
   const autoSyncTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    latestPayloadRef.current = { settings, announcements, products };
-  }, [settings, announcements, products]);
+    latestPayloadRef.current = { settings, announcements, products, scrollShowcaseOverrides: showcaseOverrides };
+  }, [settings, announcements, products, showcaseOverrides]);
 
   useEffect(() => {
     ghConfigRef.current = ghConfig;
@@ -340,6 +343,7 @@ export default function App() {
     setProducts(NALA_PRODUCTS);
     setAnnouncements([]);
     setSettings({ ...NALA_SETTINGS });
+    setShowcaseOverrides({});
     scheduleAutoSync();
   }, [scheduleAutoSync]);
 
@@ -563,7 +567,7 @@ export default function App() {
 
       {/* SECTION 1: Interactive Dior-Grade 3D VALÈA Scroll Showcase Stage */}
       <main>
-        <ScrollShowcaseHero onAddChapterToBag={handleAddChapterToBag} />
+        <ScrollShowcaseHero onAddChapterToBag={handleAddChapterToBag} showcaseOverrides={showcaseOverrides} />
 
         {/* SECTION 2: Featured Apothecary Collection */}
         <section

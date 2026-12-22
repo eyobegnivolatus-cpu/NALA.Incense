@@ -1,16 +1,22 @@
-import {
-  NALA_SETTINGS,
-  NalaAnnouncement,
-  NalaProduct,
-  NalaSettings,
-  ProductCategory,
-} from '../data/nalaCatalog';
+import { NalaAnnouncement, NalaProduct, NalaSettings } from '../data/nalaCatalog';
+
+export interface ScrollShowcaseOverride {
+  wordLeft?: string;
+  wordRight?: string;
+  arabic?: string;
+  cardTitle?: string;
+  cardSubtitle?: string;
+  cardDescription?: string;
+  sizeLabel?: string;
+  priceLabel?: string;
+  notes?: string[];
+}
 
 export interface GitHubStorePayload {
   settings: NalaSettings;
   announcements: NalaAnnouncement[];
   products: NalaProduct[];
-  heroSlides?: unknown[];
+  scrollShowcaseOverrides?: Record<string, ScrollShowcaseOverride>;
 }
 
 export interface GitHubConfig {
@@ -23,30 +29,6 @@ export interface GitHubConfig {
   sha: string | null;
   lastSynced: string | null;
 }
-
-const VALID_CATEGORIES = new Set<Exclude<ProductCategory, 'all'>>([
-  'bakhoor',
-  'mastic',
-  'burners',
-  'mists',
-]);
-
-const VALID_VISUALS = new Set<NalaProduct['visualType']>([
-  'valea-bottle',
-  'igneus-bottle',
-  'dossari-jar',
-  'mastic-gems',
-  'ceramic-burner',
-  'resin-shavings',
-  'gift-box',
-]);
-
-const VALID_ANN_CATEGORIES = new Set<NalaAnnouncement['category']>([
-  'EVENT',
-  'NEW PRODUCT',
-  'PROMO',
-  'UPDATE',
-]);
 
 const KEY_OWNER = 'nala_gh_owner';
 const KEY_REPO = 'nala_gh_repo';
@@ -72,107 +54,6 @@ export function normalizeImageUrl(rawUrl?: string): string {
     return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
   }
   return url;
-}
-
-function normalizeStorePayload(raw: unknown): GitHubStorePayload | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Record<string, unknown>;
-  if (!Array.isArray(obj.products)) return null;
-
-  const rawSettings =
-    obj.settings && typeof obj.settings === 'object'
-      ? (obj.settings as Partial<NalaSettings>)
-      : {};
-
-  const settings: NalaSettings = {
-    brand: rawSettings.brand?.trim() || NALA_SETTINGS.brand,
-    arabicBrand: rawSettings.arabicBrand?.trim() || NALA_SETTINGS.arabicBrand,
-    tagline: rawSettings.tagline?.trim() || NALA_SETTINGS.tagline,
-    location: rawSettings.location?.trim() || NALA_SETTINGS.location,
-    instagram: (rawSettings.instagram || NALA_SETTINGS.instagram)
-      .replace(/^@/, '')
-      .trim(),
-    phone: rawSettings.phone?.trim() || NALA_SETTINGS.phone,
-    whatsapp:
-      (rawSettings.whatsapp || NALA_SETTINGS.whatsapp).replace(/[^\d]/g, '') ||
-      NALA_SETTINGS.whatsapp,
-  };
-
-  const products: NalaProduct[] = obj.products.map((item, idx) => {
-    const p = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-    const rawCat = String(p.category || 'mists') as Exclude<ProductCategory, 'all'>;
-    const category = VALID_CATEGORIES.has(rawCat) ? rawCat : 'mists';
-    const rawVisual = String(p.visualType || 'dossari-jar') as NalaProduct['visualType'];
-    const visualType = VALID_VISUALS.has(rawVisual) ? rawVisual : 'dossari-jar';
-
-    const rawVariants = Array.isArray(p.variants) ? p.variants : [];
-    const variants =
-      rawVariants.length > 0
-        ? rawVariants.map((v) => {
-            const vo = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
-            return {
-              label: String(vo.label || 'Standard'),
-              price: Math.max(0, Number(vo.price) || 0),
-            };
-          })
-        : [{ label: 'Standard', price: Math.max(0, Number(p.price) || 0) }];
-
-    const rawNotes = Array.isArray(p.notes)
-      ? p.notes.map((n) => String(n).trim()).filter(Boolean)
-      : [];
-
-    const img = normalizeImageUrl(
-      typeof p.customImageUrl === 'string' && p.customImageUrl.trim()
-        ? p.customImageUrl
-        : typeof p.imageUrl === 'string'
-          ? p.imageUrl
-          : '',
-    );
-
-    return {
-      id: String(p.id || `item-${idx + 1}`),
-      code: String(p.code || String(idx + 1).padStart(2, '0')),
-      name: String(p.name || 'Untitled Item'),
-      arabic: typeof p.arabic === 'string' ? p.arabic : '',
-      category,
-      subtitle: typeof p.subtitle === 'string' ? p.subtitle : '',
-      notes: rawNotes,
-      description: typeof p.description === 'string' ? p.description : '',
-      burnGuide:
-        typeof p.burnGuide === 'string'
-          ? p.burnGuide
-          : 'Warm gently using charcoal or an electric diffuser.',
-      variants,
-      visualType,
-      customImageUrl: img || undefined,
-      imageUrl: img || undefined,
-    };
-  });
-
-  const announcements: NalaAnnouncement[] = Array.isArray(obj.announcements)
-    ? obj.announcements.map((item, idx) => {
-        const a = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-        const rawCat = String(a.category || 'UPDATE') as NalaAnnouncement['category'];
-        return {
-          id: String(a.id || `ann-${idx + 1}`),
-          title: String(a.title || ''),
-          category: VALID_ANN_CATEGORIES.has(rawCat) ? rawCat : 'UPDATE',
-          message: String(a.message || ''),
-          date: String(a.date || new Date().toISOString().slice(0, 10)),
-          showInBanner: Boolean(a.showInBanner),
-          published: a.published === undefined ? true : Boolean(a.published),
-          ctaLabel: typeof a.ctaLabel === 'string' && a.ctaLabel.trim() ? a.ctaLabel.trim() : undefined,
-          ctaLink: typeof a.ctaLink === 'string' && a.ctaLink.trim() ? a.ctaLink.trim() : undefined,
-        };
-      })
-    : [];
-
-  return {
-    settings,
-    announcements,
-    products,
-    ...(Array.isArray(obj.heroSlides) ? { heroSlides: obj.heroSlides } : {}),
-  };
 }
 
 /**
@@ -255,8 +136,15 @@ export async function fetchPublicRawData(
   try {
     const res = await fetch(rawUrl, { cache: 'no-store' });
     if (!res.ok) return null;
-    const parsed = await res.json();
-    return normalizeStorePayload(parsed);
+    const parsed = (await res.json()) as Partial<GitHubStorePayload>;
+    if (parsed && Array.isArray(parsed.products) && parsed.settings) {
+      return {
+        settings: parsed.settings,
+        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+        products: parsed.products,
+      };
+    }
+    return null;
   } catch {
     return null;
   }
@@ -281,13 +169,16 @@ export async function pullStoreDataFromGitHub(
     throw new Error((err as { message?: string }).message || `HTTP ${res.status}`);
   }
   const file = (await res.json()) as { content: string; sha: string };
-  const parsed = JSON.parse(base64ToUtf8(file.content));
-  const payload = normalizeStorePayload(parsed);
-  if (!payload) {
-    throw new Error('Remote JSON is missing required products array.');
+  const parsed = JSON.parse(base64ToUtf8(file.content)) as Partial<GitHubStorePayload>;
+  if (!parsed || !Array.isArray(parsed.products) || !parsed.settings) {
+    throw new Error('Remote JSON is missing required products or settings fields.');
   }
   return {
-    payload,
+    payload: {
+      settings: parsed.settings,
+      announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+      products: parsed.products,
+    },
     sha: file.sha || null,
   };
 }

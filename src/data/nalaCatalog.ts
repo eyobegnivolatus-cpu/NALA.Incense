@@ -48,6 +48,7 @@ export interface NalaAnnouncement {
   published: boolean;
   ctaLabel?: string;
   ctaLink?: string;
+  imageUrl?: string;
 }
 
 export interface ScrollChapter {
