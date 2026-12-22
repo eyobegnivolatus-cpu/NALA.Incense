@@ -8,7 +8,19 @@
     "phone": "+251911000000",
     "whatsapp": "251911000000"
   },
-  "announcements": [],
+  "announcements": [
+    {
+      "id": "ann-mxyzddnr",
+      "title": "BIG ANNOUNCEMENT",
+      "category": "EVENT",
+      "message": "OUR NEW PRODUCT HAS ARRIVED",
+      "date": "2026-12-22",
+      "imageUrl": "https://drive.google.com/thumbnail?id=1VZcjtPhGPXGhGDy7kjRXWPpebMG0yGa0&sz=w1600",
+      "featured": true,
+      "showInBanner": true,
+      "published": true
+    }
+  ],
   "products": [
     {
       "id": "valea-eau-de-parfum",
