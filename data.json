@@ -109,26 +109,6 @@
         }
       ],
       "visualType": "mastic-gems"
-    },
-    {
-      "id": "test-d9vv",
-      "code": "05",
-      "name": "TEST",
-      "arabic": "نالا",
-      "category": "mists",
-      "subtitle": "Small-Batch Release",
-      "notes": [
-        "TEST"
-      ],
-      "description": "Crafted in small batches by NALA.",
-      "burnGuide": "Apply or warm gently as part of your evening ritual.",
-      "variants": [
-        {
-          "label": "100ml",
-          "price": 1800
-        }
-      ],
-      "visualType": "igneus-bottle"
     }
   ],
   "showcaseChapters": [
