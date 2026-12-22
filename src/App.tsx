@@ -239,6 +239,9 @@ export default function App() {
         setProducts(payload.products);
         setAnnouncements(payload.announcements);
         setSettings(payload.settings);
+        if (payload.scrollShowcaseOverrides && typeof payload.scrollShowcaseOverrides === 'object') {
+          setShowcaseOverrides(payload.scrollShowcaseOverrides);
+        }
         const updated: GitHubConfig = {
           ...cfg,
           sha,
